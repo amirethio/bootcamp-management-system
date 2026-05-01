@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSEC ASTU - Bootcamp Management</title>
+    <script>
+      // Initialize theme before page renders to prevent flash
+      (function() {
+        try {
+          const savedTheme = localStorage.getItem('theme');
+          console.log('[Theme Init] Saved theme:', savedTheme);
+
+          if (savedTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+            console.log('[Theme Init] Applied dark mode');
+          } else {
+            document.documentElement.classList.remove('dark');
+            if (!savedTheme) {
+              localStorage.setItem('theme', 'light');
+              console.log('[Theme Init] Set default light mode');
+            } else {
+              console.log('[Theme Init] Applied light mode');
+            }
+          }
+
+          console.log('[Theme Init] HTML classes:', document.documentElement.className);
+        } catch (e) {
+          console.error('[Theme Init] Error:', e);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
