@@ -80,7 +80,7 @@ function App() {
                 path="/divisions/:id/bootcamps"
                 element={<DivisionBootcamps />}
               />
-              <Route path="/reports" element={<Reports />} />
+              {/* <Route path="/reports" element={<Reports />} /> */}
               <Route path="/settings" element={<Settings />} />
             </Route>
           ) : (
