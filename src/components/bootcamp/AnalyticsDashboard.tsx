@@ -1,182 +1,191 @@
 import { useQuery } from '@tanstack/react-query';
 import { analyticsService } from '@/api/services/analytics.service';
-import { TrendingUp, Users, CheckCircle, Award, Loader2, BarChart3 } from 'lucide-react';
+import { TrendingUp, Users, CheckCircle, Award, Loader2, BarChart3, UserCheck } from 'lucide-react';
 
 interface AnalyticsDashboardProps {
   bootcampId: string;
 }
 
 export const AnalyticsDashboard = ({ bootcampId }: AnalyticsDashboardProps) => {
-  const { data: analytics, isLoading } = useQuery({
-    queryKey: ['analytics', bootcampId],
-    queryFn: () => analyticsService.getBootcampAnalytics(bootcampId),
+  const { data: overview, isLoading: overviewLoading } = useQuery({
+    queryKey: ['analytics-overview', bootcampId],
+    queryFn: () => analyticsService.getOverview(bootcampId),
   });
+
+  const { data: taskCompletion, isLoading: taskLoading } = useQuery({
+    queryKey: ['analytics-tasks', bootcampId],
+    queryFn: () => analyticsService.getTaskCompletion(bootcampId),
+  });
+
+  const { data: attendanceTrend, isLoading: attendanceLoading } = useQuery({
+    queryKey: ['analytics-attendance', bootcampId],
+    queryFn: () => analyticsService.getAttendanceTrend(bootcampId),
+  });
+
+  const { data: studentPerformance, isLoading: performanceLoading } = useQuery({
+    queryKey: ['analytics-students', bootcampId],
+    queryFn: () => analyticsService.getStudentPerformance(bootcampId),
+  });
+
+  const isLoading = overviewLoading || taskLoading || attendanceLoading || performanceLoading;
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-700" />
+        <Loader2 className="w-8 h-8 animate-spin text-gray-700 dark:text-gray-300" />
       </div>
     );
   }
 
-  if (!analytics) {
-    return (
-      <div className="text-center py-12 text-gray-500">
-        No analytics data available
-      </div>
-    );
-  }
+  // Calculate average attendance rate from trend data
+  const avgAttendanceRate = attendanceTrend && attendanceTrend.length > 0
+    ? (attendanceTrend.reduce((sum, t) => sum + (t.present / t.total), 0) / attendanceTrend.length * 100).toFixed(1)
+    : '0';
 
   return (
     <div className="space-y-6">
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 uppercase tracking-wide font-semibold">Total Students</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{analytics.totalStudents}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide font-semibold">Total Students</p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{overview?.total || 0}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6 text-blue-600" />
+            <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+              <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 uppercase tracking-wide font-semibold">Active Students</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{analytics.activeStudents}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide font-semibold">Active Students</p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{overview?.active || 0}</p>
             </div>
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-green-600" />
+            <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+              <UserCheck className="w-6 h-6 text-green-600 dark:text-green-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 uppercase tracking-wide font-semibold">Avg Attendance</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{analytics.averageAttendance}%</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide font-semibold">Avg Attendance</p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{avgAttendanceRate}%</p>
             </div>
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-purple-600" />
+            <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+              <CheckCircle className="w-6 h-6 text-purple-600 dark:text-purple-400" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 uppercase tracking-wide font-semibold">Task Completion</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{analytics.taskCompletionRate}%</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide font-semibold">Task Completion</p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {taskCompletion ? (taskCompletion.completionRate * 100).toFixed(1) : 0}%
+              </p>
             </div>
-            <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-              <BarChart3 className="w-6 h-6 text-orange-600" />
+            <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
+              <BarChart3 className="w-6 h-6 text-orange-600 dark:text-orange-400" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Top Performers */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Award className="w-5 h-5 text-yellow-500" />
-            Top Performers
-          </h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200 dark:border-gray-700">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Rank
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Student
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Avg Grade
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Tasks Completed
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Attendance
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
-              {analytics.topPerformers?.map((performer, index) => (
-                <tr key={performer.student._id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 font-bold text-gray-700">
-                      {index + 1}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center">
-                        <span className="text-white font-semibold text-sm">
-                          {performer.student.firstName.charAt(0)}{performer.student.lastName?.charAt(0) || ''}
-                        </span>
-                      </div>
-                      <div>
-                        <p className="font-semibold text-gray-900 dark:text-white">
-                          {performer.student.firstName} {performer.student.lastName || ''}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="text-lg font-bold text-green-600">
-                      {performer.averageGrade.toFixed(1)}%
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="font-medium text-gray-700">
-                      {performer.tasksCompleted}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="font-medium text-gray-700">
-                      {performer.attendanceRate.toFixed(1)}%
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Weekly Progress */}
-      {analytics.weeklyProgress && analytics.weeklyProgress.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Weekly Progress</h2>
-          <div className="space-y-4">
-            {analytics.weeklyProgress.map((week) => (
-              <div key={week.week} className="border-l-4 border-gray-800 pl-4">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-gray-900 dark:text-white">Week {week.week}</h3>
-                  <span className="text-sm text-gray-500">Avg Grade: {week.averageGrade}%</span>
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-gray-500">Attendance:</span>
-                    <span className="ml-2 font-semibold text-gray-900 dark:text-white">{week.attendance}%</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Tasks Completed:</span>
-                    <span className="ml-2 font-semibold text-gray-900 dark:text-white">{week.tasksCompleted}</span>
-                  </div>
-                </div>
+      {/* Enrollment Status Breakdown */}
+      {overview && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              Enrollment Status
+            </h2>
+          </div>
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+                <p className="text-sm font-semibold text-green-700 dark:text-green-400">Active</p>
+                <p className="text-2xl font-bold text-green-900 dark:text-green-300 mt-1">{overview.active}</p>
               </div>
-            ))}
+              <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border border-red-200 dark:border-red-800">
+                <p className="text-sm font-semibold text-red-700 dark:text-red-400">Dropped</p>
+                <p className="text-2xl font-bold text-red-900 dark:text-red-300 mt-1">{overview.dropped || 0}</p>
+              </div>
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+                <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">Completed</p>
+                <p className="text-2xl font-bold text-blue-900 dark:text-blue-300 mt-1">{overview.completed || 0}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Task Completion Details */}
+      {taskCompletion && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+              Task Completion Details
+            </h2>
+          </div>
+          <div className="p-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Total Tasks</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{taskCompletion.totalTasks}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Expected Submissions</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{taskCompletion.expectedSubmissions}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Actual Submissions</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{taskCompletion.actualSubmissions}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Completion Rate</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                  {(taskCompletion.completionRate * 100).toFixed(1)}%
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Student Performance */}
+      {studentPerformance && studentPerformance.length > 0 && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <Award className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
+              Student Performance Overview
+            </h2>
+          </div>
+          <div className="p-6">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              Showing performance metrics for {studentPerformance.length} students
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-600 dark:text-gray-400">Average Attendance Rate:</span>
+                <span className="font-bold text-gray-900 dark:text-white">
+                  {(studentPerformance.reduce((sum, s) => sum + s.attendanceRate, 0) / studentPerformance.length * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-600 dark:text-gray-400">Average Task Completion:</span>
+                <span className="font-bold text-gray-900 dark:text-white">
+                  {(studentPerformance.reduce((sum, s) => sum + s.taskCompletionRate, 0) / studentPerformance.length * 100).toFixed(1)}%
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       )}

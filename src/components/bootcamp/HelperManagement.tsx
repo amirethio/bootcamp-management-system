@@ -94,7 +94,7 @@ export const HelperManagement = ({ bootcampId, canManage }: HelperManagementProp
       .map(([key]) => key);
 
     if (activePermissions.length === 0) {
-      return <span className="text-sm text-gray-500">No permissions</span>;
+      return <span className="text-sm text-gray-500 dark:text-gray-400">No permissions</span>;
     }
 
     return (
@@ -102,7 +102,7 @@ export const HelperManagement = ({ bootcampId, canManage }: HelperManagementProp
         {activePermissions.map((perm) => (
           <span
             key={perm}
-            className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700"
+            className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
           >
             {formatPermissionName(perm)}
           </span>
@@ -138,7 +138,7 @@ export const HelperManagement = ({ bootcampId, canManage }: HelperManagementProp
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Helper Management</h2>
-            <p className="text-gray-600 mt-1">Manage bootcamp helpers and their permissions</p>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">Manage bootcamp helpers and their permissions</p>
           </div>
           <button
             onClick={() => {
@@ -156,27 +156,27 @@ export const HelperManagement = ({ bootcampId, canManage }: HelperManagementProp
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200 dark:border-gray-700">
+            <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-700">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Helper
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Permissions
                 </th>
                 {canManage && (
-                  <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                     Actions
                   </th>
                 )}
               </tr>
             </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               {helpers?.map((helper) => (
-                <tr key={helper._id} className="hover:bg-gray-50">
+                <tr key={helper._id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                      <div className="w-10 h-10 bg-blue-600 dark:bg-blue-700 rounded-full flex items-center justify-center">
                         <span className="text-white font-bold text-sm">
                           {helper.user.firstName.charAt(0)}
                           {helper.user.lastName?.charAt(0) || ''}
@@ -186,7 +186,7 @@ export const HelperManagement = ({ bootcampId, canManage }: HelperManagementProp
                         <p className="font-bold text-gray-900 dark:text-white">
                           {helper.user.firstName} {helper.user.lastName || ''}
                         </p>
-                        <p className="text-sm text-gray-500">{helper.user.email}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{helper.user.email}</p>
                       </div>
                     </div>
                   </td>
@@ -198,13 +198,13 @@ export const HelperManagement = ({ bootcampId, canManage }: HelperManagementProp
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleEdit(helper)}
-                          className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(helper)}
-                          className="px-3 py-1.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                          className="px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                         >
                           Remove
                         </button>
@@ -218,8 +218,8 @@ export const HelperManagement = ({ bootcampId, canManage }: HelperManagementProp
         </div>
 
         {(!helpers || helpers.length === 0) && (
-          <div className="text-center py-12 text-gray-500">
-            <Shield className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+            <Shield className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
             <p className="font-bold">No helpers assigned yet</p>
             {canManage && (
               <button

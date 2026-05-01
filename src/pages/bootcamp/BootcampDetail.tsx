@@ -13,6 +13,7 @@ import { RosterManagement } from '@/components/bootcamp/RosterManagement';
 import { ResourceLibrary } from '@/components/bootcamp/ResourceLibrary';
 import { HelperManagement } from '@/components/bootcamp/HelperManagement';
 import { GroupProgressTracking } from '@/components/bootcamp/GroupProgressTracking';
+import { StudentProgressView } from '@/components/bootcamp/StudentProgressView';
 import { AdminBootcampOverview } from '@/components/bootcamp/AdminBootcampOverview';
 import { PermissionRequestsComponent } from '@/components/bootcamp/PermissionRequestsComponent';
 import { Bootcamp } from '@/types';
@@ -170,7 +171,7 @@ const BootcampDetail = () => {
       id: 'progress' as TabType,
       label: 'Progress',
       icon: TrendingUp,
-      show: isLeadInstructor || (isHelper && userPermissions.groups)
+      show: true // All users can view progress
     },
     {
       id: 'permissions' as TabType,
@@ -268,7 +269,13 @@ const BootcampDetail = () => {
           {activeTab === 'resources' && <ResourceLibrary bootcampId={bootcamp._id} canManage={canManageContent || false} />}
           {activeTab === 'helpers' && <HelperManagement bootcampId={bootcamp._id} canManage={isLeadInstructor || false} />}
           {activeTab === 'groups' && <GroupsComponent bootcampId={bootcamp._id} canManage={canManageGroups || false} />}
-          {activeTab === 'progress' && <GroupProgressTracking bootcampId={bootcamp._id} canManage={canManageGroups || false} />}
+          {activeTab === 'progress' && (
+            isStudent ? (
+              <StudentProgressView bootcampId={bootcamp._id} />
+            ) : (
+              <GroupProgressTracking bootcampId={bootcamp._id} canManage={canManageGroups || false} />
+            )
+          )}
           {activeTab === 'permissions' && <PermissionRequestsComponent bootcampId={bootcamp._id} isInstructor={isLeadInstructor || isHelper} />}
           {activeTab === 'analytics-feedback' && <AnalyticsAndFeedback bootcampId={bootcamp._id} isInstructor={isLeadInstructor || isHelper} />}
         </div>

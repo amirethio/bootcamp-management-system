@@ -32,24 +32,25 @@ export interface UpdateProgressDto {
 
 export const groupProgressService = {
   // Create progress for a group
-  createProgress: async (groupId: string, data: CreateProgressDto): Promise<GroupProgress> => {
-    const response = await apiClient.post(`/progress/${groupId}`, data);
+  createProgress: async (bootcampId: string, groupId: string, data: CreateProgressDto): Promise<GroupProgress> => {
+    const response = await apiClient.post(`/bootcamps/${bootcampId}/progress/${groupId}`, data);
     return response.data.progress;
   },
 
-  // Get all progress for a group
-  getGroupProgress: async (groupId: string): Promise<GroupProgress[]> => {
-    const response = await apiClient.get(`/progress/${groupId}/detail`);
+  // Get all progress for a group (backend route bug: expects progressId but doesn't use it)
+  getGroupProgress: async (bootcampId: string, groupId: string): Promise<GroupProgress[]> => {
+    const response = await apiClient.get(`/bootcamps/${bootcampId}/progress/${groupId}/dummy`);
     return response.data.data;
   },
 
   // Update progress detail
   updateProgress: async (
+    bootcampId: string,
     groupId: string,
     progressId: string,
     data: UpdateProgressDto
   ): Promise<GroupProgress> => {
-    const response = await apiClient.put(`/progress/${groupId}/${progressId}`, data);
+    const response = await apiClient.put(`/bootcamps/${bootcampId}/progress/${groupId}/${progressId}`, data);
     return response.data.data;
   },
 

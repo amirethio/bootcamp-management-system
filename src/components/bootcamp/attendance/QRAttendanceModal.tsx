@@ -57,12 +57,19 @@ export const QRAttendanceModal = ({ session, bootcampId, qrData, onClose }: QRAt
       queryClient.invalidateQueries({ queryKey: ['attendance', session._id] });
       queryClient.invalidateQueries({ queryKey: ['session-attendance', session._id] });
       queryClient.invalidateQueries({ queryKey: ['my-attendance', bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ['live-attendance', session._id] });
       toast.success('Session finalized successfully');
       onClose();
     },
     onError: (error: any) => {
-      console.error('Finalize error:', error);
-      const message = error?.response?.data?.message || error?.message || 'Failed to finalize session';
+      console.error('Finalize error details:', {
+        error,
+        response: error?.response,
+        data: error?.response?.data,
+        status: error?.response?.status,
+        message: error?.message
+      });
+      const message = error?.response?.data?.message || error?.response?.data?.error || error?.message || 'Failed to finalize session';
       toast.error(message);
     },
   });

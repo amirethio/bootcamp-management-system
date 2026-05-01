@@ -114,6 +114,8 @@ const DivisionManagement = () => {
   };
 
   const handleViewBootcamps = (divisionId: string) => {
+    console.log('Navigating to division bootcamps:', divisionId);
+    console.log('Navigation path:', `/divisions/${divisionId}/bootcamps`);
     navigate(`/divisions/${divisionId}/bootcamps`);
   };
 
@@ -305,8 +307,12 @@ const DivisionManagement = () => {
                         </p>
                         {!showDeactivated && (
                           <button
-                            onClick={() => handleViewBootcamps(division._id)}
-                            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleViewBootcamps(division._id);
+                            }}
+                            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                            title="View bootcamps"
                           >
                             <ChevronRight className="w-4 h-4" />
                           </button>

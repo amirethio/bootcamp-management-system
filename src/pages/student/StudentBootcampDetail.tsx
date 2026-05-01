@@ -12,6 +12,7 @@ import { RosterManagement } from '@/components/bootcamp/RosterManagement';
 import { ResourceLibrary } from '@/components/bootcamp/ResourceLibrary';
 import { HelperManagement } from '@/components/bootcamp/HelperManagement';
 import { GroupProgressTracking } from '@/components/bootcamp/GroupProgressTracking';
+import { StudentProgressView } from '@/components/bootcamp/StudentProgressView';
 import {
   ArrowLeft,
   Calendar,
@@ -118,7 +119,7 @@ const StudentBootcampDetail = () => {
       id: 'progress' as TabType,
       label: 'Progress',
       icon: TrendingUp,
-      show: isLeadInstructor || (isHelper && userPermissions.groups)
+      show: true // All users can view progress
     },
     {
       id: 'analytics' as TabType,
@@ -267,6 +268,10 @@ const StudentBootcampDetail = () => {
       case 'groups':
         return <GroupsComponent bootcampId={id!} canManage={canManageGroups} />;
       case 'progress':
+        // Students see their own group's progress, instructors/helpers see all groups
+        if (isStudent) {
+          return <StudentProgressView bootcampId={id!} />;
+        }
         return <GroupProgressTracking bootcampId={id!} canManage={canManageGroups} />;
       case 'analytics':
         return <AnalyticsDashboard bootcampId={id!} />;

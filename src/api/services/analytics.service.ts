@@ -1,46 +1,10 @@
 import apiClient from '../client';
 
-export interface BootcampAnalytics {
-  bootcamp: string;
-  totalStudents: number;
-  activeStudents: number;
-  averageAttendance: number;
-  taskCompletionRate: number;
-  weeklyProgress: Array<{
-    week: number;
-    attendance: number;
-    tasksCompleted: number;
-    averageGrade: number;
-  }>;
-  topPerformers: Array<{
-    student: {
-      _id: string;
-      firstName: string;
-      lastName: string;
-    };
-    averageGrade: number;
-    tasksCompleted: number;
-    attendanceRate: number;
-  }>;
-}
-
-export interface GroupProgress {
-  group: {
-    _id: string;
-    name: string;
-  };
-  members: Array<{
-    student: {
-      _id: string;
-      firstName: string;
-      lastName: string;
-    };
-    tasksCompleted: number;
-    averageGrade: number;
-    attendanceRate: number;
-  }>;
-  groupAverage: number;
-  completionRate: number;
+export interface OverviewStats {
+  total: number;
+  active: number;
+  dropped: number;
+  completed: number;
 }
 
 export interface AttendanceTrend {
@@ -64,22 +28,10 @@ export interface StudentPerformance {
 }
 
 export const analyticsService = {
-  // Get bootcamp analytics
-  getBootcampAnalytics: async (bootcampId: string): Promise<BootcampAnalytics> => {
-    const response = await apiClient.get(`/bootcamps/${bootcampId}/analytics`);
-    return response.data.analytics || response.data;
-  },
-
-  // Get weekly progress for all groups
-  getGroupProgress: async (bootcampId: string): Promise<GroupProgress[]> => {
-    const response = await apiClient.get(`/bootcamps/${bootcampId}/progress`);
-    return response.data.progress || response.data;
-  },
-
-  // Get student performance report
-  getStudentReport: async (bootcampId: string, studentId: string) => {
-    const response = await apiClient.get(`/bootcamps/${bootcampId}/analytics/student/${studentId}`);
-    return response.data;
+  // Get enrollment overview stats
+  getOverview: async (bootcampId: string): Promise<OverviewStats> => {
+    const response = await apiClient.get(`/bootcamps/${bootcampId}/analytics/overview`);
+    return response.data.data;
   },
 
   // Get attendance trend analytics

@@ -1,24 +1,44 @@
-import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { sessionService } from '@/api/services/session.service';
-import { userService } from '@/api/services/user.service';
-import { bootcampService } from '@/api/services/bootcamp.service';
-import { attendanceQRService, QRCodeData } from '@/api/services/attendanceQR.service';
-import { attendanceService } from '@/api/services/attendance.service';
-import { QRAttendanceModal } from './attendance/QRAttendanceModal';
-import { SessionFeedbackModal } from './SessionFeedbackModal';
-import { SessionAttendanceModal } from './SessionAttendanceModal';
-import { SubmitFeedbackModal } from './SubmitFeedbackModal';
-import { Session } from '@/types';
-import { Plus, Calendar, Clock, MapPin, X, Loader2, Link as LinkIcon, Search, QrCode, Play, Square, MessageSquare, Users } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { sessionService } from "@/api/services/session.service";
+import { userService } from "@/api/services/user.service";
+import { bootcampService } from "@/api/services/bootcamp.service";
+import {
+  attendanceQRService,
+  QRCodeData,
+} from "@/api/services/attendanceQR.service";
+import { attendanceService } from "@/api/services/attendance.service";
+import { QRAttendanceModal } from "./attendance/QRAttendanceModal";
+import { SessionFeedbackModal } from "./SessionFeedbackModal";
+import { SessionAttendanceModal } from "./SessionAttendanceModal";
+import { SubmitFeedbackModal } from "./SubmitFeedbackModal";
+import { Session } from "@/types";
+import {
+  Plus,
+  Calendar,
+  Clock,
+  MapPin,
+  X,
+  Loader2,
+  Link as LinkIcon,
+  Search,
+  QrCode,
+  Play,
+  Square,
+  MessageSquare,
+  Users,
+} from "lucide-react";
+import toast from "react-hot-toast";
 
 interface SessionsComponentProps {
   bootcampId: string;
   canManage: boolean;
 }
 
-export const SessionsComponent = ({ bootcampId, canManage }: SessionsComponentProps) => {
+export const SessionsComponent = ({
+  bootcampId,
+  canManage,
+}: SessionsComponentProps) => {
   const [showModal, setShowModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showQRModal, setShowQRModal] = useState(false);
@@ -32,35 +52,43 @@ export const SessionsComponent = ({ bootcampId, canManage }: SessionsComponentPr
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const { data: sessions, isLoading } = useQuery({
-    queryKey: ['sessions', bootcampId],
+  const {
+    data: sessions,
+    isLoading,
+    error: sessionsError,
+  } = useQuery({
+    queryKey: ["sessions", bootcampId],
     queryFn: () => sessionService.getAll(bootcampId),
+    retry: 1,
   });
 
   const { data: bootcamp } = useQuery({
-    queryKey: ['bootcamp', bootcampId],
+    queryKey: ["bootcamp", bootcampId],
     queryFn: () => bootcampService.getByIdForUser(bootcampId),
     enabled: !!bootcampId,
   });
 
   // Fetch student's own attendance for completed sessions (only for students)
   const { data: myAttendance } = useQuery({
-    queryKey: ['my-attendance', bootcampId],
+    queryKey: ["my-attendance", bootcampId],
     queryFn: () => attendanceService.getPersonalAttendance(bootcampId),
     enabled: !canManage && !!bootcampId,
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: Partial<Session>) => sessionService.create(bootcampId, data),
+    mutationFn: (data: Partial<Session>) =>
+      sessionService.create(bootcampId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['sessions', bootcampId] });
-      queryClient.invalidateQueries({ queryKey: ['bootcamp', bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ["sessions", bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ["bootcamp", bootcampId] });
       setShowModal(false);
       setEditingSession(null);
       setError(null);
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to create session. Please try again.';
+      const message =
+        error?.response?.data?.message ||
+        "Failed to create session. Please try again.";
       setError(message);
     },
   });
@@ -69,14 +97,16 @@ export const SessionsComponent = ({ bootcampId, canManage }: SessionsComponentPr
     mutationFn: ({ id, data }: { id: string; data: Partial<Session> }) =>
       sessionService.update(bootcampId, id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['sessions', bootcampId] });
-      queryClient.invalidateQueries({ queryKey: ['bootcamp', bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ["sessions", bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ["bootcamp", bootcampId] });
       setShowModal(false);
       setEditingSession(null);
       setError(null);
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to update session. Please try again.';
+      const message =
+        error?.response?.data?.message ||
+        "Failed to update session. Please try again.";
       setError(message);
     },
   });
@@ -84,13 +114,15 @@ export const SessionsComponent = ({ bootcampId, canManage }: SessionsComponentPr
   const deleteMutation = useMutation({
     mutationFn: (id: string) => sessionService.delete(bootcampId, id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['sessions', bootcampId] });
-      queryClient.invalidateQueries({ queryKey: ['bootcamp', bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ["sessions", bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ["bootcamp", bootcampId] });
       setShowDeleteModal(false);
       setDeletingSession(null);
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to delete session. Please try again.';
+      const message =
+        error?.response?.data?.message ||
+        "Failed to delete session. Please try again.";
       setError(message);
       setTimeout(() => setError(null), 5000);
       setShowDeleteModal(false);
@@ -117,55 +149,62 @@ export const SessionsComponent = ({ bootcampId, canManage }: SessionsComponentPr
   };
 
   const generateQRMutation = useMutation({
-    mutationFn: (sessionId: string) => attendanceQRService.generateQR(sessionId),
+    mutationFn: (sessionId: string) =>
+      attendanceQRService.generateQR(sessionId),
     onSuccess: (data) => {
       setQrData(data);
       setShowQRModal(true);
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to generate QR code';
+      const message =
+        error?.response?.data?.message || "Failed to generate QR code";
       setError(message);
       setTimeout(() => setError(null), 5000);
     },
   });
 
   const deactivateQRMutation = useMutation({
-    mutationFn: (sessionId: string) => attendanceQRService.deactivateQR(sessionId),
+    mutationFn: (sessionId: string) =>
+      attendanceQRService.deactivateQR(sessionId),
     onSuccess: () => {
       setShowQRModal(false);
       setQrData(null);
       setSelectedSession(null);
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to deactivate QR code';
+      const message =
+        error?.response?.data?.message || "Failed to deactivate QR code";
       setError(message);
       setTimeout(() => setError(null), 5000);
     },
   });
 
   const startSessionMutation = useMutation({
-    mutationFn: (sessionId: string) => sessionService.startSession(bootcampId, sessionId),
+    mutationFn: (sessionId: string) =>
+      sessionService.startSession(bootcampId, sessionId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['sessions', bootcampId] });
-      toast.success('Session started successfully');
+      queryClient.invalidateQueries({ queryKey: ["sessions", bootcampId] });
+      toast.success("Session started successfully");
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to start session';
+      const message =
+        error?.response?.data?.message || "Failed to start session";
       toast.error(message);
     },
   });
 
   const endSessionMutation = useMutation({
-    mutationFn: (sessionId: string) => sessionService.endSession(bootcampId, sessionId),
+    mutationFn: (sessionId: string) =>
+      sessionService.endSession(bootcampId, sessionId),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['sessions', bootcampId] });
+      queryClient.invalidateQueries({ queryKey: ["sessions", bootcampId] });
       const summary = data.data.summary;
       toast.success(
-        `Session ended. Attendance: ${summary.markedBefore + summary.markedNow} present, ${summary.absent} absent, ${summary.excused} excused`
+        `Session ended. Attendance: ${summary.markedBefore + summary.markedNow} present, ${summary.absent} absent, ${summary.excused} excused`,
       );
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to end session';
+      const message = error?.response?.data?.message || "Failed to end session";
       toast.error(message);
     },
   });
@@ -211,170 +250,224 @@ export const SessionsComponent = ({ bootcampId, canManage }: SessionsComponentPr
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-700" />
+        <Loader2 className="w-8 h-8 animate-spin text-gray-700 dark:text-gray-300" />
+      </div>
+    );
+  }
+
+  if (sessionsError) {
+    return (
+      <div className="text-center py-12">
+        <Calendar className="w-12 h-12 text-red-500 dark:text-red-400 mx-auto mb-4" />
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+          Failed to Load Sessions
+        </h3>
+        <p className="text-gray-600 dark:text-gray-400">
+          {(sessionsError as any)?.response?.data?.message ||
+            (sessionsError as any)?.message ||
+            "An error occurred while loading sessions."}
+        </p>
       </div>
     );
   }
 
   // Group sessions by status
-  const scheduledSessions = sessions?.filter(s => s.status === 'Scheduled') || [];
-  const inProgressSessions = sessions?.filter(s => s.status === 'In Progress') || [];
-  const completedSessions = sessions?.filter(s => s.status === 'Completed') || [];
-  const cancelledSessions = sessions?.filter(s => s.status === 'Cancelled') || [];
+  const scheduledSessions =
+    sessions?.filter((s) => s.status === "Scheduled") || [];
+  const inProgressSessions =
+    sessions?.filter((s) => s.status === "In Progress") || [];
+  const completedSessions =
+    sessions?.filter((s) => s.status === "Completed") || [];
+  const cancelledSessions =
+    sessions?.filter((s) => s.status === "Cancelled") || [];
 
   const renderSession = (session: Session) => {
     // Find student's attendance status for this session
-    const myAttendanceRecord = !canManage && myAttendance
-      ? myAttendance.find((record: any) => record.session._id === session._id || record.session === session._id)
-      : null;
+    const myAttendanceRecord =
+      !canManage && myAttendance
+        ? myAttendance.find(
+            (record: any) =>
+              record.session &&
+              (record.session._id === session._id ||
+                record.session === session._id),
+          )
+        : null;
 
     return (
-    <div key={session._id} className="bg-gray-50 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-2">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">{session.title}</h3>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-              session.type === 'online'
-                ? 'bg-blue-100 text-blue-700'
-                : 'bg-green-100 text-green-700'
-            }`}>
-              {session.type === 'online' ? 'Online' : 'On-site'}
-            </span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-              session.status === 'Scheduled'
-                ? 'bg-yellow-100 text-yellow-700'
-                : session.status === 'In Progress'
-                ? 'bg-blue-100 text-blue-700'
-                : session.status === 'Completed'
-                ? 'bg-green-100 text-green-700'
-                : 'bg-red-100 text-red-700'
-            }`}>
-              {session.status}
-            </span>
-            {!canManage && myAttendanceRecord && session.status === 'Completed' && (
-              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                myAttendanceRecord.status === 'Present'
-                  ? 'bg-green-100 text-green-700'
-                  : myAttendanceRecord.status === 'Late'
-                  ? 'bg-orange-100 text-orange-700'
-                  : myAttendanceRecord.status === 'Excused'
-                  ? 'bg-yellow-100 text-yellow-700'
-                  : 'bg-red-100 text-red-700'
-              }`}>
-                {myAttendanceRecord.status}
-              </span>
-            )}
-          </div>
-          <p className="text-gray-600 text-sm mb-3">{session.description}</p>
-          <div className="flex flex-wrap gap-4 text-sm text-gray-500">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
-              <span>{new Date(session.startTime).toLocaleDateString()}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4" />
-              <span>
-                {new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {new Date(session.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </div>
-            {session.type === 'onPlace' && session.location && (
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
-                <span>{session.location}</span>
-              </div>
-            )}
-            {session.type === 'online' && session.link && (
-              <div className="flex items-center gap-2">
-                <LinkIcon className="w-4 h-4" />
-                <a href={session.link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                  Join Session
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-        {canManage ? (
-          <div className="flex items-center gap-2">
-            {session.status === 'Scheduled' && (
-              <button
-                onClick={() => handleStartSession(session)}
-                className="px-3 py-1.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors flex items-center gap-1"
-                disabled={startSessionMutation.isPending}
+      <div
+        key={session._id}
+        className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 shadow-sm"
+      >
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-2">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                {session.title}
+              </h3>
+              <span
+                className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                  session.type === "online"
+                    ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+                    : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+                }`}
               >
-                <Play className="w-4 h-4" />
-                Start Session
+                {session.type === "online" ? "Online" : "On-site"}
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                  session.status === "Scheduled"
+                    ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
+                    : session.status === "In Progress"
+                      ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+                      : session.status === "Completed"
+                        ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+                        : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                }`}
+              >
+                {session.status}
+              </span>
+              {!canManage &&
+                myAttendanceRecord &&
+                session.status === "Completed" && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                      myAttendanceRecord.status === "Present"
+                        ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+                        : myAttendanceRecord.status === "Late"
+                          ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300"
+                          : myAttendanceRecord.status === "Excused"
+                            ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
+                            : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                    }`}
+                  >
+                    {myAttendanceRecord.status}
+                  </span>
+                )}
+            </div>
+            <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">
+              {session.description}
+            </p>
+            <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4" />
+                <span>{new Date(session.startTime).toLocaleDateString()}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4" />
+                <span>
+                  {new Date(session.startTime).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}{" "}
+                  -{" "}
+                  {new Date(session.endTime).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </div>
+              {session.type === "onPlace" && session.location && (
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  <span>{session.location}</span>
+                </div>
+              )}
+              {session.type === "online" && session.link && (
+                <div className="flex items-center gap-2">
+                  <LinkIcon className="w-4 h-4" />
+                  <a
+                    href={session.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    Join Session
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+          {canManage ? (
+            <div className="flex items-center gap-2">
+              {session.status === "Scheduled" && (
+                <button
+                  onClick={() => handleStartSession(session)}
+                  className="px-3 py-1.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors flex items-center gap-1"
+                  disabled={startSessionMutation.isPending}
+                >
+                  <Play className="w-4 h-4" />
+                  Start Session
+                </button>
+              )}
+              {session.status === "In Progress" && (
+                <>
+                  <button
+                    onClick={() => handleGenerateQR(session)}
+                    className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1"
+                    disabled={generateQRMutation.isPending}
+                  >
+                    <QrCode className="w-4 h-4" />
+                    QR Code
+                  </button>
+                  <button
+                    onClick={() => handleEndSession(session)}
+                    className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors flex items-center gap-1"
+                    disabled={endSessionMutation.isPending}
+                  >
+                    <Square className="w-4 h-4" />
+                    End Session
+                  </button>
+                </>
+              )}
+              {session.status === "Completed" && (
+                <>
+                  <button
+                    onClick={() => handleViewFeedback(session)}
+                    className="px-3 py-1.5 text-sm font-medium text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-lg transition-colors flex items-center gap-1"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    View Feedback
+                  </button>
+                  <button
+                    onClick={() => handleViewAttendance(session)}
+                    className="px-3 py-1.5 text-sm font-medium text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition-colors flex items-center gap-1"
+                  >
+                    <Users className="w-4 h-4" />
+                    View Attendance
+                  </button>
+                </>
+              )}
+              {session.status !== "Completed" && (
+                <button
+                  onClick={() => handleEdit(session)}
+                  className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  Edit
+                </button>
+              )}
+              <button
+                onClick={() => handleDelete(session)}
+                className="px-3 py-1.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+              >
+                Delete
               </button>
-            )}
-            {session.status === 'In Progress' && (
-              <>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              {session.status === "Completed" && (
                 <button
-                  onClick={() => handleGenerateQR(session)}
-                  className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1"
-                  disabled={generateQRMutation.isPending}
-                >
-                  <QrCode className="w-4 h-4" />
-                  QR Code
-                </button>
-                <button
-                  onClick={() => handleEndSession(session)}
-                  className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors flex items-center gap-1"
-                  disabled={endSessionMutation.isPending}
-                >
-                  <Square className="w-4 h-4" />
-                  End Session
-                </button>
-              </>
-            )}
-            {session.status === 'Completed' && (
-              <>
-                <button
-                  onClick={() => handleViewFeedback(session)}
-                  className="px-3 py-1.5 text-sm font-medium text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-lg transition-colors flex items-center gap-1"
+                  onClick={() => handleSubmitFeedback(session)}
+                  className="px-3 py-1.5 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors flex items-center gap-1"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  View Feedback
+                  Submit Feedback
                 </button>
-                <button
-                  onClick={() => handleViewAttendance(session)}
-                  className="px-3 py-1.5 text-sm font-medium text-green-600 hover:text-green-800 hover:bg-green-50 rounded-lg transition-colors flex items-center gap-1"
-                >
-                  <Users className="w-4 h-4" />
-                  View Attendance
-                </button>
-              </>
-            )}
-            {session.status !== 'Completed' && (
-              <button
-                onClick={() => handleEdit(session)}
-                className="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                Edit
-              </button>
-            )}
-            <button
-              onClick={() => handleDelete(session)}
-              className="px-3 py-1.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
-            >
-              Delete
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            {session.status === 'Completed' && (
-              <button
-                onClick={() => handleSubmitFeedback(session)}
-                className="px-3 py-1.5 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors flex items-center gap-1"
-              >
-                <MessageSquare className="w-4 h-4" />
-                Submit Feedback
-              </button>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
   };
 
   return (
@@ -545,58 +638,70 @@ interface SessionModalProps {
   setError: (error: string | null) => void;
 }
 
-const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, setError }: SessionModalProps) => {
-  const [searchQuery, setSearchQuery] = useState('');
+const SessionModal = ({
+  bootcamp,
+  session,
+  onClose,
+  onSubmit,
+  isLoading,
+  error,
+  setError,
+}: SessionModalProps) => {
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedTeacher, setSelectedTeacher] = useState<any>(null);
   const [formData, setFormData] = useState({
-    title: session?.title || '',
-    description: session?.description || '',
-    type: (session as any)?.type || 'online',
-    startTime: session?.startTime ? new Date(session.startTime).toISOString().slice(0, 16) : '',
+    title: session?.title || "",
+    description: session?.description || "",
+    type: (session as any)?.type || "online",
+    startTime: session?.startTime
+      ? new Date(session.startTime).toISOString().slice(0, 16)
+      : "",
     duration: 90, // Default 90 minutes
-    location: (session as any)?.location || 'Lab_A',
-    link: (session as any)?.link || '',
+    location: (session as any)?.location || "Lab_A",
+    link: (session as any)?.link || "",
   });
 
   // Load all users immediately
   const { data: allUsers, isLoading: isLoadingUsers } = useQuery({
-    queryKey: ['users', 'all'],
+    queryKey: ["users", "all"],
     queryFn: () => userService.listUsers(),
   });
 
-  const filteredUsers = allUsers?.data.filter(user =>
-    searchQuery === '' ||
-    user.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.username.toLowerCase().includes(searchQuery.toLowerCase())
-  ) || [];
+  const filteredUsers =
+    allUsers?.data.filter(
+      (user) =>
+        searchQuery === "" ||
+        user.firstName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.lastName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.username.toLowerCase().includes(searchQuery.toLowerCase()),
+    ) || [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!selectedTeacher && !session) {
-      setError('Please select a teacher');
+      setError("Please select a teacher");
       return;
     }
 
     if (!formData.title.trim()) {
-      setError('Please enter a session title');
+      setError("Please enter a session title");
       return;
     }
 
     if (!formData.startTime) {
-      setError('Please select a start time');
+      setError("Please select a start time");
       return;
     }
 
-    if (formData.type === 'online' && !formData.link.trim()) {
-      setError('Please enter a meeting link for online session');
+    if (formData.type === "online" && !formData.link.trim()) {
+      setError("Please enter a meeting link for online session");
       return;
     }
 
-    if (formData.type === 'onPlace' && !formData.location) {
-      setError('Please select a location for on-site session');
+    if (formData.type === "onPlace" && !formData.location) {
+      setError("Please select a location for on-site session");
       return;
     }
 
@@ -605,10 +710,13 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
     const endTime = new Date(startTime.getTime() + formData.duration * 60000); // duration in milliseconds
 
     // Get division ID from bootcamp
-    const divisionId = bootcamp?.division_id?._id || bootcamp?.division_id || '';
+    const divisionId =
+      bootcamp?.division_id?._id || bootcamp?.division_id || "";
 
     if (!divisionId) {
-      setError('Bootcamp division information is missing. Please contact administrator.');
+      setError(
+        "Bootcamp division information is missing. Please contact administrator.",
+      );
       return;
     }
 
@@ -622,7 +730,7 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
       endTime: endTime.toISOString(),
     };
 
-    if (formData.type === 'online') {
+    if (formData.type === "online") {
       payload.link = formData.link;
       payload.location = undefined;
     } else {
@@ -630,13 +738,13 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
       payload.link = undefined;
     }
 
-    console.log('Session payload:', payload);
+    console.log("Session payload:", payload);
     onSubmit(payload);
   };
 
   const handleSelectTeacher = (user: any) => {
     setSelectedTeacher(user);
-    setSearchQuery('');
+    setSearchQuery("");
   };
 
   return (
@@ -644,9 +752,12 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
       <div className="bg-white dark:bg-gray-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            {session ? 'Edit Session' : 'Create Session'}
+            {session ? "Edit Session" : "Create Session"}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 transition-colors"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -663,7 +774,9 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
             <input
               type="text"
               value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
               className="input"
               placeholder="e.g., Introduction to React"
               required
@@ -674,7 +787,9 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
             <label className="label">Description</label>
             <textarea
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
               className="input min-h-[80px]"
               placeholder="What will be covered in this session?"
             />
@@ -687,32 +802,42 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
                 <input
                   type="radio"
                   value="online"
-                  checked={formData.type === 'online'}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                  checked={formData.type === "online"}
+                  onChange={(e) =>
+                    setFormData({ ...formData, type: e.target.value })
+                  }
                   className="w-4 h-4"
                 />
-                <span className="text-sm font-medium text-gray-700">Online</span>
+                <span className="text-sm font-medium text-gray-700">
+                  Online
+                </span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="radio"
                   value="onPlace"
-                  checked={formData.type === 'onPlace'}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                  checked={formData.type === "onPlace"}
+                  onChange={(e) =>
+                    setFormData({ ...formData, type: e.target.value })
+                  }
                   className="w-4 h-4"
                 />
-                <span className="text-sm font-medium text-gray-700">On-site</span>
+                <span className="text-sm font-medium text-gray-700">
+                  On-site
+                </span>
               </label>
             </div>
           </div>
 
-          {formData.type === 'online' ? (
+          {formData.type === "online" ? (
             <div>
               <label className="label">Meeting Link</label>
               <input
                 type="url"
                 value={formData.link}
-                onChange={(e) => setFormData({ ...formData, link: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, link: e.target.value })
+                }
                 className="input"
                 placeholder="https://zoom.us/j/..."
                 required
@@ -723,7 +848,9 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
               <label className="label">Location</label>
               <select
                 value={formData.location}
-                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, location: e.target.value })
+                }
                 className="input"
                 required
               >
@@ -743,14 +870,16 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
                       <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
                         <span className="text-white font-bold text-sm">
                           {selectedTeacher.firstName.charAt(0)}
-                          {selectedTeacher.lastName?.charAt(0) || ''}
+                          {selectedTeacher.lastName?.charAt(0) || ""}
                         </span>
                       </div>
                       <div>
                         <p className="font-bold text-gray-900 dark:text-white">
                           {selectedTeacher.firstName} {selectedTeacher.lastName}
                         </p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{selectedTeacher.email}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {selectedTeacher.email}
+                        </p>
                       </div>
                     </div>
                     <button
@@ -792,14 +921,16 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
                             <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
                               <span className="text-white font-bold text-sm">
                                 {user.firstName.charAt(0)}
-                                {user.lastName?.charAt(0) || ''}
+                                {user.lastName?.charAt(0) || ""}
                               </span>
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="font-bold text-gray-900 truncate">
                                 {user.firstName} {user.lastName}
                               </p>
-                              <p className="text-sm text-gray-500 truncate">{user.email}</p>
+                              <p className="text-sm text-gray-500 truncate">
+                                {user.email}
+                              </p>
                             </div>
                           </button>
                         ))}
@@ -821,7 +952,9 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
               <input
                 type="datetime-local"
                 value={formData.startTime}
-                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, startTime: e.target.value })
+                }
                 className="input"
                 required
               />
@@ -831,7 +964,12 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
               <input
                 type="number"
                 value={formData.duration}
-                onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) || 0 })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    duration: parseInt(e.target.value) || 0,
+                  })
+                }
                 className="input"
                 min="30"
                 step="15"
@@ -852,13 +990,17 @@ const SessionModal = ({ bootcamp, session, onClose, onSubmit, isLoading, error, 
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary flex-1" disabled={isLoading}>
+            <button
+              type="submit"
+              className="btn-primary flex-1"
+              disabled={isLoading}
+            >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin mx-auto" />
               ) : session ? (
-                'Update'
+                "Update"
               ) : (
-                'Create'
+                "Create"
               )}
             </button>
           </div>
@@ -875,13 +1017,24 @@ interface DeleteSessionModalProps {
   isLoading: boolean;
 }
 
-const DeleteSessionModal = ({ session, onClose, onConfirm, isLoading }: DeleteSessionModalProps) => {
+const DeleteSessionModal = ({
+  session,
+  onClose,
+  onConfirm,
+  isLoading,
+}: DeleteSessionModalProps) => {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full">
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Delete Session</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" disabled={isLoading}>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Delete Session
+          </h2>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            disabled={isLoading}
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -898,9 +1051,13 @@ const DeleteSessionModal = ({ session, onClose, onConfirm, isLoading }: DeleteSe
           </p>
 
           <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg space-y-2">
-            <h3 className="font-bold text-gray-900 dark:text-white">{session.title}</h3>
+            <h3 className="font-bold text-gray-900 dark:text-white">
+              {session.title}
+            </h3>
             {session.description && (
-              <p className="text-sm text-gray-600 dark:text-gray-400">{session.description}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                {session.description}
+              </p>
             )}
             <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
               <div className="flex items-center gap-1">
@@ -910,7 +1067,10 @@ const DeleteSessionModal = ({ session, onClose, onConfirm, isLoading }: DeleteSe
               <div className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />
                 <span>
-                  {new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(session.startTime).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </span>
               </div>
             </div>
@@ -918,7 +1078,11 @@ const DeleteSessionModal = ({ session, onClose, onConfirm, isLoading }: DeleteSe
         </div>
 
         <div className="flex gap-3 p-6 border-t border-gray-200 dark:border-gray-700">
-          <button onClick={onClose} className="btn-secondary flex-1" disabled={isLoading}>
+          <button
+            onClick={onClose}
+            className="btn-secondary flex-1"
+            disabled={isLoading}
+          >
             Cancel
           </button>
           <button
@@ -929,7 +1093,7 @@ const DeleteSessionModal = ({ session, onClose, onConfirm, isLoading }: DeleteSe
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin mx-auto" />
             ) : (
-              'Delete Session'
+              "Delete Session"
             )}
           </button>
         </div>

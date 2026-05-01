@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Moon, Sun, Bell, Lock, User } from 'lucide-react';
+import { Moon, Sun, Bell, User } from 'lucide-react';
 
 const Settings = () => {
   const [darkMode, setDarkMode] = useState(() => {
@@ -141,26 +141,6 @@ const Settings = () => {
           <button className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
             <p className="font-medium text-gray-900 dark:text-white">Update Profile</p>
             <p className="text-sm text-gray-500 dark:text-gray-400">Edit your personal information</p>
-          </button>
-        </div>
-      </div>
-
-      {/* Privacy */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Lock className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Privacy & Security</h2>
-        </div>
-
-        <div className="space-y-3">
-          <button className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-            <p className="font-medium text-gray-900 dark:text-white">Privacy Settings</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Manage your privacy preferences</p>
-          </button>
-
-          <button className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-            <p className="font-medium text-gray-900 dark:text-white">Two-Factor Authentication</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Add an extra layer of security</p>
           </button>
         </div>
       </div>

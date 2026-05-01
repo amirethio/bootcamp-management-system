@@ -18,12 +18,13 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
   const queryClient = useQueryClient();
 
   // Fetch progress based on context (group-specific or bootcamp-wide)
-  const { data: progressList, isLoading } = useQuery({
-    queryKey: groupId ? ['group-progress', groupId] : ['bootcamp-progress', bootcampId, selectedWeek],
+  const { data: progressList, isLoading, error } = useQuery({
+    queryKey: groupId ? ['group-progress', bootcampId, groupId] : ['bootcamp-progress', bootcampId, selectedWeek],
     queryFn: () =>
       groupId
-        ? groupProgressService.getGroupProgress(groupId)
+        ? groupProgressService.getGroupProgress(bootcampId, groupId)
         : groupProgressService.getAllWeekProgress(bootcampId, selectedWeek),
+    retry: 1,
   });
 
   const { data: missingGroups } = useQuery({
@@ -33,9 +34,9 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
   });
 
   const createProgressMutation = useMutation({
-    mutationFn: (data: CreateProgressDto) => groupProgressService.createProgress(groupId!, data),
+    mutationFn: (data: CreateProgressDto) => groupProgressService.createProgress(bootcampId, groupId!, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group-progress', groupId] });
+      queryClient.invalidateQueries({ queryKey: ['group-progress', bootcampId, groupId] });
       queryClient.invalidateQueries({ queryKey: ['bootcamp-progress', bootcampId] });
       setShowCreateModal(false);
     },
@@ -43,9 +44,9 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
 
   const updateProgressMutation = useMutation({
     mutationFn: ({ progressId, data }: { progressId: string; data: UpdateProgressDto }) =>
-      groupProgressService.updateProgress(groupId!, progressId, data),
+      groupProgressService.updateProgress(bootcampId, groupId!, progressId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['group-progress', groupId] });
+      queryClient.invalidateQueries({ queryKey: ['group-progress', bootcampId, groupId] });
       queryClient.invalidateQueries({ queryKey: ['bootcamp-progress', bootcampId] });
       setShowEditModal(false);
       setSelectedProgress(null);
@@ -73,7 +74,21 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-700" />
+        <Loader2 className="w-8 h-8 animate-spin text-gray-700 dark:text-gray-300" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <AlertCircle className="w-12 h-12 text-red-500 dark:text-red-400 mx-auto mb-4" />
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+          Failed to Load Progress
+        </h3>
+        <p className="text-gray-600 dark:text-gray-400">
+          {(error as any)?.response?.data?.message || (error as any)?.message || 'An error occurred while loading progress data.'}
+        </p>
       </div>
     );
   }
@@ -83,7 +98,7 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Progress Tracking</h2>
-          <p className="text-gray-600 mt-1">
+          <p className="text-gray-600 dark:text-gray-400 mt-1">
             {groupId ? 'Track your group progress' : 'View all group submissions'}
           </p>
         </div>
@@ -126,17 +141,17 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
       </div>
 
       {showMissingGroups && missingGroups && missingGroups.length > 0 && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5" />
             <div>
-              <h3 className="font-bold text-yellow-900">Missing Submissions (Week {selectedWeek})</h3>
-              <p className="text-sm text-yellow-700 mt-1">
+              <h3 className="font-bold text-yellow-900 dark:text-yellow-200">Missing Submissions (Week {selectedWeek})</h3>
+              <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
                 {missingGroups.length} group(s) haven't submitted yet
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {missingGroups.map((group: any) => (
-                  <span key={group._id} className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-sm font-medium">
+                  <span key={group._id} className="px-2 py-1 bg-yellow-100 dark:bg-yellow-800/30 text-yellow-800 dark:text-yellow-200 rounded text-sm font-medium">
                     {group.name}
                   </span>
                 ))}
@@ -147,8 +162,8 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
       )}
 
       {(!progressList || progressList.length === 0) ? (
-        <div className="text-center py-12 text-gray-500">
-          <TrendingUp className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+        <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+          <TrendingUp className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
           <p className="font-bold">No progress submissions yet</p>
           {groupId && canManage && (
             <button
@@ -165,35 +180,35 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
           {Object.entries(groupByWeek(progressList))
             .sort(([a], [b]) => Number(b) - Number(a))
             .map(([week, submissions]) => (
-              <div key={week} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+              <div key={week} className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                     <h3 className="font-bold text-gray-900 dark:text-white">Week {week}</h3>
-                    <span className="text-sm text-gray-500">({submissions.length} submission{submissions.length !== 1 ? 's' : ''})</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">({submissions.length} submission{submissions.length !== 1 ? 's' : ''})</span>
                   </div>
                 </div>
-                <div className="divide-y divide-gray-200">
+                <div className="divide-y divide-gray-200 dark:divide-gray-700">
                   {submissions.map((progress) => (
-                    <div key={progress._id} className="p-6 hover:bg-gray-50">
+                    <div key={progress._id} className="p-6 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <h4 className="font-bold text-gray-900 text-lg">{progress.title}</h4>
-                          <p className="text-gray-600 mt-2">{progress.description}</p>
+                          <h4 className="font-bold text-gray-900 dark:text-white text-lg">{progress.title}</h4>
+                          <p className="text-gray-600 dark:text-gray-300 mt-2">{progress.description}</p>
                           <div className="flex items-center gap-4 mt-3">
                             <a
                               href={progress.link}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-gray-700 hover:text-gray-800 font-medium text-sm flex items-center gap-1"
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium text-sm flex items-center gap-1"
                             >
                               <ExternalLink className="w-4 h-4" />
                               View Submission
                             </a>
-                            <span className="text-sm text-gray-500">
+                            <span className="text-sm text-gray-500 dark:text-gray-400">
                               Submitted by {progress.submittedBy.firstName} {progress.submittedBy.lastName || ''}
                             </span>
-                            <span className="text-sm text-gray-500">
+                            <span className="text-sm text-gray-500 dark:text-gray-400">
                               {new Date(progress.createdAt).toLocaleDateString()}
                             </span>
                           </div>
@@ -201,7 +216,7 @@ export const GroupProgressTracking = ({ bootcampId, groupId, canManage }: GroupP
                         {groupId && canManage && (
                           <button
                             onClick={() => handleEdit(progress)}
-                            className="p-2 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="p-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
                             title="Edit progress"
                           >
                             <Edit className="w-4 h-4" />

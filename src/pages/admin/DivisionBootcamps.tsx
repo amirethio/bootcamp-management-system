@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { bootcampService } from '@/api/services/bootcamp.service';
-import divisionService from '@/api/services/division.service';
-import { ArrowLeft, Edit2, Loader2, TrendingUp, X } from 'lucide-react';
+import { useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { bootcampService } from "@/api/services/bootcamp.service";
+import divisionService from "@/api/services/division.service";
+import { ArrowLeft, Edit2, Loader2, TrendingUp, X } from "lucide-react";
 
 const DivisionBootcamps = () => {
   const { id } = useParams<{ id: string }>();
@@ -11,33 +11,45 @@ const DivisionBootcamps = () => {
   const queryClient = useQueryClient();
   const [showEditModal, setShowEditModal] = useState(false);
 
-  const { data: division, isLoading: divisionLoading } = useQuery({
-    queryKey: ['division', id],
+  console.log("DivisionBootcamps mounted with ID:", id);
+
+  const {
+    data: division,
+    isLoading: divisionLoading,
+    error: divisionError,
+  } = useQuery({
+    queryKey: ["division", id],
     queryFn: () => divisionService.getById(id!),
     enabled: !!id,
+    retry: 1,
   });
 
-  const { data: allBootcamps, isLoading: bootcampsLoading } = useQuery({
-    queryKey: ['bootcamps'],
+  const {
+    data: allBootcamps,
+    isLoading: bootcampsLoading,
+    error: bootcampsError,
+  } = useQuery({
+    queryKey: ["bootcamps"],
     queryFn: bootcampService.getAll,
+    retry: 1,
   });
 
   const updateMutation = useMutation({
     mutationFn: (data: any) => divisionService.update(id!, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['division', id] });
+      queryClient.invalidateQueries({ queryKey: ["division", id] });
       setShowEditModal(false);
     },
   });
 
   // Filter bootcamps by division (backend returns division_id field)
-  const bootcamps = allBootcamps?.filter(b => {
+  const bootcamps = allBootcamps?.filter((b) => {
     const divisionField = (b as any).division_id;
     if (!divisionField) return false;
 
-    if (typeof divisionField === 'string') {
+    if (typeof divisionField === "string") {
       return divisionField === division?._id;
-    } else if (typeof divisionField === 'object' && divisionField !== null) {
+    } else if (typeof divisionField === "object" && divisionField !== null) {
       return divisionField._id === division?._id;
     }
     return false;
@@ -47,6 +59,42 @@ const DivisionBootcamps = () => {
     return (
       <div className="flex items-center justify-center h-64">
         <Loader2 className="w-8 h-8 animate-spin text-gray-700 dark:text-gray-300" />
+      </div>
+    );
+  }
+
+  if (divisionError) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-600 dark:text-red-400 font-semibold mb-2">
+          Failed to load division
+        </p>
+        <p className="text-gray-600 dark:text-gray-400 mb-4">
+          {(divisionError as any)?.response?.data?.message ||
+            (divisionError as any)?.message ||
+            "An error occurred"}
+        </p>
+        <Link to="/divisions" className="btn-primary inline-flex">
+          Back to Divisions
+        </Link>
+      </div>
+    );
+  }
+
+  if (bootcampsError) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-red-600 dark:text-red-400 font-semibold mb-2">
+          Failed to load bootcamps
+        </p>
+        <p className="text-gray-600 dark:text-gray-400 mb-4">
+          {(bootcampsError as any)?.response?.data?.message ||
+            (bootcampsError as any)?.message ||
+            "An error occurred"}
+        </p>
+        <Link to="/divisions" className="btn-primary inline-flex">
+          Back to Divisions
+        </Link>
       </div>
     );
   }
@@ -62,8 +110,10 @@ const DivisionBootcamps = () => {
     );
   }
 
-  const totalStudents = bootcamps?.reduce((acc, b) => acc + ((b as any).enrollmentCount || 0), 0) || 0;
-  const activeBootcamps = bootcamps?.filter(b => b.isActive).length || 0;
+  const totalStudents =
+    bootcamps?.reduce((acc, b) => acc + ((b as any).enrollmentCount || 0), 0) ||
+    0;
+  const activeBootcamps = bootcamps?.filter((b) => b.isActive).length || 0;
   const totalBootcamps = bootcamps?.length || 0;
 
   return (
@@ -76,9 +126,13 @@ const DivisionBootcamps = () => {
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div className="flex-1">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{division.name}</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            {division.name}
+          </h1>
           {division.description && (
-            <p className="text-gray-600 dark:text-gray-400 mt-1">{division.description}</p>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">
+              {division.description}
+            </p>
           )}
         </div>
         <button
@@ -94,8 +148,12 @@ const DivisionBootcamps = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Students</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{totalStudents.toLocaleString()}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Total Students
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {totalStudents.toLocaleString()}
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
               <TrendingUp className="w-6 h-6 text-gray-700 dark:text-gray-300" />
@@ -106,8 +164,12 @@ const DivisionBootcamps = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Active Bootcamps</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{activeBootcamps}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Active Bootcamps
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {activeBootcamps}
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
               <TrendingUp className="w-6 h-6 text-gray-700 dark:text-gray-300" />
@@ -118,8 +180,12 @@ const DivisionBootcamps = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Bootcamps</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{totalBootcamps}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Total Bootcamps
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                {totalBootcamps}
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
               <TrendingUp className="w-6 h-6 text-gray-700 dark:text-gray-300" />
@@ -130,7 +196,9 @@ const DivisionBootcamps = () => {
 
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Bootcamps</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Bootcamps
+          </h2>
         </div>
 
         <div className="overflow-x-auto">
@@ -156,7 +224,10 @@ const DivisionBootcamps = () => {
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               {bootcamps?.map((bootcamp) => (
-                <tr key={bootcamp._id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                <tr
+                  key={bootcamp._id}
+                  className="hover:bg-gray-50 dark:hover:bg-gray-700"
+                >
                   <td className="px-6 py-4">
                     <div
                       className="flex items-center gap-3 cursor-pointer"
@@ -168,9 +239,12 @@ const DivisionBootcamps = () => {
                         </span>
                       </div>
                       <div>
-                        <p className="font-bold text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-colors">{bootcamp.name}</p>
+                        <p className="font-bold text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+                          {bootcamp.name}
+                        </p>
                         <p className="text-sm text-gray-500 dark:text-gray-400">
-                          Sessions: {(bootcamp as any).sessionCount || 0} • Cohort 2024
+                          Sessions: {(bootcamp as any).sessionCount || 0} •
+                          Cohort 2024
                         </p>
                       </div>
                     </div>
@@ -184,8 +258,12 @@ const DivisionBootcamps = () => {
                   </td>
                   <td className="px-6 py-4">
                     <div>
-                      <p className="font-bold text-gray-900 dark:text-white">{(bootcamp as any).enrollmentCount || 0}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">ENROLLED</p>
+                      <p className="font-bold text-gray-900 dark:text-white">
+                        {(bootcamp as any).enrollmentCount || 0}
+                      </p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        ENROLLED
+                      </p>
                     </div>
                   </td>
                   <td className="px-6 py-4">
@@ -195,7 +273,9 @@ const DivisionBootcamps = () => {
                           {(bootcamp as any).sessionCount} sessions
                         </span>
                       ) : (
-                        <span className="text-sm text-gray-500 dark:text-gray-400">No sessions</span>
+                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                          No sessions
+                        </span>
                       )}
                     </div>
                   </td>
@@ -216,7 +296,9 @@ const DivisionBootcamps = () => {
         {(!bootcamps || bootcamps.length === 0) && (
           <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <p className="font-medium">No bootcamps in this division yet</p>
-            <p className="text-sm mt-2">Bootcamps can be created from the main Bootcamps page</p>
+            <p className="text-sm mt-2">
+              Bootcamps can be created from the main Bootcamps page
+            </p>
           </div>
         )}
       </div>
@@ -240,10 +322,15 @@ interface EditDivisionModalProps {
   isLoading: boolean;
 }
 
-const EditDivisionModal = ({ division, onClose, onSubmit, isLoading }: EditDivisionModalProps) => {
+const EditDivisionModal = ({
+  division,
+  onClose,
+  onSubmit,
+  isLoading,
+}: EditDivisionModalProps) => {
   const [formData, setFormData] = useState({
-    name: division?.name || '',
-    description: division?.description || '',
+    name: division?.name || "",
+    description: division?.description || "",
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -255,8 +342,13 @@ const EditDivisionModal = ({ division, onClose, onSubmit, isLoading }: EditDivis
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full">
         <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Edit Division</h2>
-          <button onClick={onClose} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            Edit Division
+          </h2>
+          <button
+            onClick={onClose}
+            className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -267,7 +359,9 @@ const EditDivisionModal = ({ division, onClose, onSubmit, isLoading }: EditDivis
             <input
               type="text"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
               className="input"
               placeholder="e.g., Data Science"
               required
@@ -278,7 +372,9 @@ const EditDivisionModal = ({ division, onClose, onSubmit, isLoading }: EditDivis
             <label className="label">Description (Optional)</label>
             <textarea
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
               className="input min-h-[100px]"
               placeholder="Describe this division..."
             />
@@ -301,7 +397,7 @@ const EditDivisionModal = ({ division, onClose, onSubmit, isLoading }: EditDivis
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin mx-auto" />
               ) : (
-                'Update'
+                "Update"
               )}
             </button>
           </div>
