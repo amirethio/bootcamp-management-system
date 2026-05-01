@@ -60,8 +60,10 @@ export const QRAttendanceModal = ({ session, bootcampId, qrData, onClose }: QRAt
       toast.success('Session finalized successfully');
       onClose();
     },
-    onError: () => {
-      toast.error('Failed to finalize session');
+    onError: (error: any) => {
+      console.error('Finalize error:', error);
+      const message = error?.response?.data?.message || error?.message || 'Failed to finalize session';
+      toast.error(message);
     },
   });
 

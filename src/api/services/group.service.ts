@@ -31,7 +31,7 @@ export const groupService = {
     return response.data.data;
   },
 
-  create: async (bootcampId: string, data: { name: string; description?: string }): Promise<Group> => {
+  create: async (bootcampId: string, data: { name: string; description?: string; members?: string[] }): Promise<Group> => {
     const response = await apiClient.post<{ success: boolean; data: Group; message: string }>(`/bootcamps/${bootcampId}/groups`, data);
     return response.data.data;
   },

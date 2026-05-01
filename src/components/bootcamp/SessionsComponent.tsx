@@ -297,26 +297,14 @@ export const SessionsComponent = ({ bootcampId, canManage }: SessionsComponentPr
         {canManage ? (
           <div className="flex items-center gap-2">
             {session.status === 'Scheduled' && (
-              <>
-                {new Date() >= new Date(session.startTime) ? (
-                  <button
-                    onClick={() => handleStartSession(session)}
-                    className="px-3 py-1.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors flex items-center gap-1"
-                    disabled={startSessionMutation.isPending}
-                  >
-                    <Play className="w-4 h-4" />
-                    Start Session
-                  </button>
-                ) : (
-                  <button
-                    disabled
-                    className="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed flex items-center gap-1"
-                  >
-                    <Clock className="w-4 h-4" />
-                    Not Started
-                  </button>
-                )}
-              </>
+              <button
+                onClick={() => handleStartSession(session)}
+                className="px-3 py-1.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors flex items-center gap-1"
+                disabled={startSessionMutation.isPending}
+              >
+                <Play className="w-4 h-4" />
+                Start Session
+              </button>
             )}
             {session.status === 'In Progress' && (
               <>
