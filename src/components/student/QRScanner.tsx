@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
-import { useMutation } from '@tanstack/react-query';
-import { attendanceQRService } from '@/api/services/attendanceQR.service';
-import { QrCode, CheckCircle, XCircle, Loader2, Camera } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { Html5QrcodeScanner, Html5QrcodeScanType } from "html5-qrcode";
+import { useMutation } from "@tanstack/react-query";
+import { attendanceQRService } from "@/api/services/attendanceQR.service";
+import { QrCode, CheckCircle, XCircle, Loader2, Camera } from "lucide-react";
 
 export const QRScanner = () => {
   const [error, setError] = useState<string | null>(null);
@@ -12,14 +12,17 @@ export const QRScanner = () => {
   const scanMutation = useMutation({
     mutationFn: (qrToken: string) => attendanceQRService.scanQR(qrToken),
     onSuccess: (data) => {
-      setSuccess(`Attendance marked as ${data.attendance.status} for ${data.attendance.session.title}`);
+      setSuccess(
+        `Attendance marked as ${data.attendance.status} for ${data.attendance.session.title}`,
+      );
       setError(null);
       setIsScanning(false);
       // Auto-clear success message after 5 seconds
       setTimeout(() => setSuccess(null), 5000);
     },
     onError: (err: any) => {
-      const message = err?.response?.data?.message || 'Failed to mark attendance';
+      const message =
+        err?.response?.data?.message || "Failed to mark attendance";
       setError(message);
       setSuccess(null);
     },
@@ -28,13 +31,18 @@ export const QRScanner = () => {
   useEffect(() => {
     if (isScanning) {
       const scanner = new Html5QrcodeScanner(
-        'qr-reader',
+        "qr-reader",
         {
           fps: 10,
           qrbox: { width: 250, height: 250 },
           aspectRatio: 1.0,
+          rememberLastUsedCamera: true,
+          supportedScanTypes: [
+            // Html5QrcodeScanType.SCAN_TYPE_FILE,
+            Html5QrcodeScanType.SCAN_TYPE_CAMERA,
+          ],
         },
-        false
+        false,
       );
 
       scanner.render(
@@ -46,7 +54,7 @@ export const QRScanner = () => {
         },
         (_errorMessage) => {
           // Ignore scanning errors (they happen continuously while scanning)
-        }
+        },
       );
 
       return () => {
@@ -74,7 +82,9 @@ export const QRScanner = () => {
           <QrCode className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-3xl font-bold text-gray-900">QR Code Scanner</h1>
-        <p className="text-gray-600 mt-2">Scan the QR code displayed by your instructor to mark attendance</p>
+        <p className="text-gray-600 mt-2">
+          Scan the QR code displayed by your instructor to mark attendance
+        </p>
       </div>
 
       {success && (
@@ -109,7 +119,10 @@ export const QRScanner = () => {
 
       {isScanning && (
         <div className="space-y-4">
-          <div id="qr-reader" className="rounded-lg overflow-hidden border-2 border-gray-300"></div>
+          <div
+            id="qr-reader"
+            className="rounded-lg overflow-hidden border-2 border-gray-300"
+          ></div>
           <div className="text-center">
             <button
               onClick={handleStopScan}

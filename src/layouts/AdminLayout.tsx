@@ -208,14 +208,25 @@ const AdminLayout = () => {
             </button>
 
             <div className="flex-1 max-w-2xl mx-auto lg:mx-0">
-              <div className="relative">
+              <div className="flex-1 max-w-2xl mx-auto lg:mx-0">
+                <div className="relative border-l-2 border-slate-900 pl-4 py-0.5">
+                  <h1 className="text-xl font-medium tracking-tight text-slate-500 sm:text-2xl">
+                    Welcome back,{" "}
+                    <span className="font-bold text-slate-950">
+                      {user?.firstName || "Alice"}
+                    </span>
+                    !
+                  </h1>
+                </div>
+              </div>
+              {/* <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
                 <input
                   type="text"
                   placeholder="Search data points..."
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent"
                 />
-              </div>
+              </div> */}
             </div>
 
             <div className="flex items-center gap-3">
@@ -279,9 +290,7 @@ const AdminLayout = () => {
                 </div>
               )}
               <NotificationBell />
-              <button className="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-                <HelpCircle className="w-5 h-5" />
-              </button>
+
               <Link
                 to="/profile"
                 className="w-8 h-8 bg-gray-900 dark:bg-gray-700 rounded-full flex items-center justify-center hover:ring-2 hover:ring-gray-300 transition-all cursor-pointer"

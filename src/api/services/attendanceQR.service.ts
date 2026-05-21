@@ -48,7 +48,7 @@ export const attendanceQRService = {
   // Generate QR code for a session
   generateQR: async (sessionId: string): Promise<QRCodeData> => {
     const response = await apiClient.post<{ message: string } & QRCodeData>(
-      `/sessions/${sessionId}/attendance/qr/generate`
+      `/attendance/sessions/${sessionId}/attendance/qr/generate`,
     );
     return {
       qrToken: response.data.qrToken,
@@ -60,7 +60,7 @@ export const attendanceQRService = {
 
   // Deactivate QR code
   deactivateQR: async (sessionId: string): Promise<void> => {
-    await apiClient.post(`/sessions/${sessionId}/attendance/qr/deactivate`);
+    await apiClient.post(`/attendance/sessions/${sessionId}/attendance/qr/deactivate`);
   },
 
   // Scan QR code and mark attendance
@@ -74,7 +74,7 @@ export const attendanceQRService = {
   // Get live attendance feed
   getLiveAttendance: async (sessionId: string): Promise<LiveAttendanceResponse> => {
     const response = await apiClient.get<LiveAttendanceResponse>(
-      `/sessions/${sessionId}/attendance/live`
+      `/attendance/sessions/${sessionId}/attendance/live`,
     );
     return response.data;
   },
@@ -82,7 +82,7 @@ export const attendanceQRService = {
   // Finalize attendance and end session
   finalizeAttendance: async (sessionId: string): Promise<{ message: string; studentsMarked: number; sessionStatus: string }> => {
     const response = await apiClient.post<{ message: string; studentsMarked: number; sessionStatus: string }>(
-      `/sessions/${sessionId}/attendance/finalize`
+      `/attendance/sessions/${sessionId}/attendance/finalize`
     );
     return response.data;
   },

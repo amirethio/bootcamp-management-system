@@ -46,7 +46,7 @@ export const attendanceService = {
   // Bulk mark attendance for a session
   bulkMark: async (sessionId: string, records: AttendanceRecord[]) => {
     const response = await apiClient.post(
-      `/sessions/${sessionId}/attendance/bulk`,
+      `/attendance/sessions/${sessionId}/attendance/bulk`,
       {
         records,
         sessionId,
@@ -63,7 +63,7 @@ export const attendanceService = {
     note?: string,
   ) => {
     const response = await apiClient.post(
-      `/sessions/${sessionId}/attendance/${studentId}`,
+      `/attendance/sessions/${sessionId}/attendance/${studentId}`,
       {
         status,
         note,
@@ -76,14 +76,14 @@ export const attendanceService = {
   getSessionAttendance: async (
     sessionId: string,
   ): Promise<SessionAttendanceResponse> => {
-    const response = await apiClient.get(`/sessions/${sessionId}/attendance`);
+    const response = await apiClient.get(`/attendance/sessions/${sessionId}/attendance`);
     return { attendance: response.data.attendance || response.data };
   },
 
   // Mark absence as excused
   markExcused: async (sessionId: string, studentId: string) => {
     const response = await apiClient.post(
-      `/sessions/${sessionId}/attendance/${studentId}/excused`,
+      `/attendance/sessions/${sessionId}/attendance/${studentId}/excused`,
     );
     return response.data;
   },
@@ -91,7 +91,7 @@ export const attendanceService = {
   // Get attendance report for bootcamp
   getBootcampReport: async (bootcampId: string): Promise<AttendanceReport> => {
     const response = await apiClient.get(
-      `/bootcamps/${bootcampId}/attendance/report`,
+      `/attendance/bootcamps/${bootcampId}/attendance/report`,
     );
     return response.data.report || response.data;
   },
@@ -99,7 +99,7 @@ export const attendanceService = {
   // Export attendance report
   exportReport: async (bootcampId: string) => {
     const response = await apiClient.get(
-      `/bootcamps/${bootcampId}/attendance/export`,
+      `/attendance/bootcamps/${bootcampId}/attendance/export`,
       {
         responseType: "blob",
       },
@@ -126,7 +126,7 @@ export const attendanceService = {
   // Remove/unmark attendance
   removeAttendance: async (sessionId: string, studentId: string) => {
     const response = await apiClient.delete(
-      `/sessions/${sessionId}/attendance/${studentId}`,
+      `/attendance/sessions/${sessionId}/attendance/${studentId}`,
     );
     return response.data;
   },

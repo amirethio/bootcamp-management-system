@@ -60,9 +60,9 @@ const StudentDashboard = () => {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+        {/* <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
           Welcome back, {user?.firstName}!
-        </h1>
+        </h1> */}
         <p className="text-lg text-gray-600 dark:text-gray-400 mt-2">
           Manage your bootcamps and track student progress.
         </p>
