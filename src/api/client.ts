@@ -4,11 +4,11 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
-const API_BASE_URL =
-  import.meta.env?.VITE_API_URL || "http://10.231.189.7:5000";
+const API_BASE_URL = import.meta.env?.VITE_API_URL || "http://127.0.1.1:5000";
 
 const apiClient: AxiosInstance = axios.create({
-  baseURL: API_BASE_URL,
+  // baseURL: API_BASE_URL,
+  baseURL: "/api",
   headers: {
     "Content-Type": "application/json",
   },
