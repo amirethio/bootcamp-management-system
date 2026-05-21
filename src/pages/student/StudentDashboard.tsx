@@ -1,15 +1,23 @@
-import { useAuthStore } from '@/store/authStore';
-import { useQuery } from '@tanstack/react-query';
-import myBootcampsService from '@/api/services/myBootcamps.service';
-import { useNavigate } from 'react-router-dom';
-import { BookOpen, Calendar, Loader2, Award, UserCog, GraduationCap, FileText } from 'lucide-react';
+import { useAuthStore } from "@/store/authStore";
+import { useQuery } from "@tanstack/react-query";
+import myBootcampsService from "@/api/services/myBootcamps.service";
+import { useNavigate } from "react-router-dom";
+import {
+  BookOpen,
+  Users,
+  Clock,
+  Loader2,
+  Award,
+  UserCog,
+  GraduationCap,
+} from "lucide-react";
 
 const StudentDashboard = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
 
   const { data: myBootcamps, isLoading } = useQuery({
-    queryKey: ['my-bootcamps'],
+    queryKey: ["my-bootcamps"],
     queryFn: myBootcampsService.getMyBootcamps,
   });
 
@@ -23,21 +31,21 @@ const StudentDashboard = () => {
 
   const getRoleBadge = (role: string) => {
     switch (role) {
-      case 'lead_instructor':
+      case "lead_instructor":
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-800 dark:bg-gray-700 text-white border border-gray-900 dark:border-gray-600">
             <Award className="w-3 h-3" />
             Lead Instructor
           </span>
         );
-      case 'helper':
+      case "helper":
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-600 dark:bg-gray-600 text-white border border-gray-700 dark:border-gray-500">
             <UserCog className="w-3 h-3" />
             Helper
           </span>
         );
-      case 'student':
+      case "student":
         return (
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-400 dark:bg-gray-500 text-white border border-gray-500 dark:border-gray-400">
             <GraduationCap className="w-3 h-3" />
@@ -56,7 +64,7 @@ const StudentDashboard = () => {
           Welcome back, {user?.firstName}!
         </h1>
         <p className="text-lg text-gray-600 dark:text-gray-400 mt-2">
-          Continue your learning journey with CSEC ASTU.
+          Manage your bootcamps and track student progress.
         </p>
       </div>
 
@@ -65,7 +73,9 @@ const StudentDashboard = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Enrolled Bootcamps</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                My Bootcamps
+              </p>
               <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
                 {myBootcamps?.length || 0}
               </p>
@@ -79,13 +89,18 @@ const StudentDashboard = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Upcoming Sessions</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Total Students
+              </p>
               <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
-                {myBootcamps?.reduce((acc, b) => acc + (b.sessions?.length || 0), 0) || 0}
+                {myBootcamps?.reduce(
+                  (acc, b) => acc + (b.studentCount || 0),
+                  0,
+                ) || 0}
               </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-gray-700 dark:text-gray-300" />
+              <Users className="w-6 h-6 text-gray-700 dark:text-gray-300" />
             </div>
           </div>
         </div>
@@ -93,12 +108,15 @@ const StudentDashboard = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Tasks</p>
-              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">--</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">pending</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                Pending Submissions
+              </p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                --
+              </p>
             </div>
             <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-              <FileText className="w-6 h-6 text-gray-700 dark:text-gray-300" />
+              <Clock className="w-6 h-6 text-gray-700 dark:text-gray-300" />
             </div>
           </div>
         </div>
@@ -107,9 +125,11 @@ const StudentDashboard = () => {
       {/* My Bootcamps Table */}
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">My Bootcamps</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            My Bootcamps
+          </h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Your enrolled bootcamps and roles
+            Bootcamps you're teaching or assisting
           </p>
         </div>
 
@@ -159,9 +179,7 @@ const StudentDashboard = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      {getRoleBadge(bootcamp.role)}
-                    </td>
+                    <td className="px-6 py-4">{getRoleBadge(bootcamp.role)}</td>
                     <td className="px-6 py-4">
                       {bootcamp.isActive ? (
                         <span className="badge-active">ACTIVE</span>
@@ -187,9 +205,11 @@ const StudentDashboard = () => {
         ) : (
           <div className="text-center py-12 px-6">
             <BookOpen className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
-            <p className="text-gray-600 dark:text-gray-400">No bootcamps available yet.</p>
+            <p className="text-gray-600 dark:text-gray-400">
+              No bootcamps assigned yet.
+            </p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-              Contact your administrator to get enrolled in a bootcamp.
+              Contact your administrator to get assigned to a bootcamp.
             </p>
           </div>
         )}

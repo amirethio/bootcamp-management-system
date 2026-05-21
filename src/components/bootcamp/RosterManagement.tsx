@@ -285,7 +285,7 @@ const AddStudentsModal = ({ onClose, onSubmit, isLoading, bootcampId }: AddStude
   // Load all students immediately
   const { data: allStudents, isLoading: isLoadingStudents } = useQuery({
     queryKey: ['users', 'students'],
-    queryFn: () => userService.listUsers({ role: 'Student' }),
+    queryFn: () => userService.listUsers(),
   });
 
   // Create user mutation

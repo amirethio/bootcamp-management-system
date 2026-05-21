@@ -59,8 +59,6 @@ const myBootcampsService = {
    */
   getMyBootcamps: async (): Promise<MyBootcamp[]> => {
     const response = await apiClient.get('/bootcamps');
-    console.log(response);
-
     return response.data.data;
   },
 

@@ -49,9 +49,9 @@ const BootcampDetail = () => {
     queryKey: ['bootcamp', id],
     queryFn: () => {
       if (isAdminView) {
-        return bootcampService.getById(id!); // Admin endpoint: /admin/bootcamps/:id
+        return bootcampService.getById(id!); 
       } else {
-        return bootcampService.getByIdForUser(id!); // User endpoint: /bootcamps/:id
+        return bootcampService.getByIdForUser(id!); 
       }
     },
     enabled: !!id,
