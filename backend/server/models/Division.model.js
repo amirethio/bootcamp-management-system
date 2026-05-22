@@ -1,0 +1,24 @@
+import mongoose, { Schema } from "mongoose";
+
+const divisionSchema = new Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    description: { type: String, trim: true },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { timestamps: true },
+);
+
+export default mongoose.model("Division", divisionSchema);
