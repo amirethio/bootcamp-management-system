@@ -1,7 +1,7 @@
-import swaggerJSDoc from "swagger-jsdoc";
+import swaggerJSDoc , {Options} from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 
-const options = {
+const options: Options = {
     definition: {
         openapi: "3.0.0",
         info: {
@@ -35,9 +35,9 @@ const options = {
 
 const specs = swaggerJSDoc(options);
 
-export const swaggerDocs = (app, port) => {
+export const swaggerDocs = (app : any, port : number) => {
     app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specs));
     console.log(`Swagger docs available at http://localhost:${port}/api-docs`);
 };
 
-export { specs as swaggerSpecs, swaggerUi };
+export { specs as swaggerSpecs, swaggerUi };    

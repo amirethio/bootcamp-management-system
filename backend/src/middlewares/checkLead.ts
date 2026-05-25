@@ -1,6 +1,6 @@
-import BootcampModel from "../models/Bootcamp.model.js";
+import BootcampModel from "../models/Bootcamp.model";
 
-export const checkInstructor = async (req, res, next) => {
+export const checkLead = async (req, res, next) => {
     const { bootcampId } = req.params;
     const userId = req.user.id;
 

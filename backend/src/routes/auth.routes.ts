@@ -8,9 +8,9 @@ import {
   resetConfirm,
   resetRequest,
   updateProfile,
-} from "../controllers/auth.controller.js";
-import protect from "../middlewares/auth.js";
-import { updateUserNotificationPreference } from "../controllers/notifications.controller.js";
+} from "../controllers/auth.controller";
+import protect from "../middlewares/auth";
+import { updateUserNotificationPreference } from "../controllers/notifications.controller";
 
 const router = express.Router();
 

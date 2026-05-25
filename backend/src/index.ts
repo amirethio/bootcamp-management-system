@@ -1,33 +1,32 @@
-import express from "express";
+import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { swaggerUi, swaggerSpecs } from "./swagger.js";
-import { networkInterfaces } from "node:os";
-import authRoutes from "./routes/auth.routes.js";
-import connectDB from "./db/db.js";
-import userRoutes from "./routes/user.routes.js";
-import resourceRoutes from "./routes/resource.routes.js";
-import divisionRoutes from "./routes/division.routes.js";
-import sessionRoutes from "./routes/session.routes.js";
-import attendanceRoutes from "./routes/attendance.routes.js";
-import adminBootcampRoutes from "./routes/adminBootcamp.routes.js";
-import taskRoutes from "./routes/task.routes.js";
-import studentTaskRoutes from "./routes/studentTask.routes.js";
-import studentSubmissionRoutes from "./routes/studentSubmission.routes.js";
-import instructorRoutes from "./routes/instructor.routes.js";
-import groupsRoute from "./routes/groups.routes.js";
-import progressRoutes from "./routes/progress.routes.js";
-import gradingRoutes from "./routes/grading.routes.js";
-import studentFeedbackRoutes from "./routes/studentFeedback.routes.js";
-import instructorFeedbackRoutes from "./routes/instructorFeedback.routes.js";
-import rosterRoutes from "./routes/roster.routes.js";
-import notificationsRoutes from "./routes/notifications.routes.js";
-import reportsRoutes from "./routes/reports.routes.js";
-import protect from "./middlewares/auth.js";
-import BootcampModel from "./models/Bootcamp.model.js";
-import analyticsRoutes from "./routes/analytics.routes.js";
-import publicUserRoutes from "./routes/publicUser.routes.js";
-import bootcampRoutes from "./routes/bootcamp.routes.js";
+import { swaggerUi, swaggerSpecs } from "./swagger";
+import authRoutes from "./routes/auth.routes";
+import connectDB from "./db/db";
+import userRoutes from "./routes/user.routes";
+import resourceRoutes from "./routes/resource.routes";
+import divisionRoutes from "./routes/division.routes";
+import sessionRoutes from "./routes/session.routes";
+import attendanceRoutes from "./routes/attendance.routes";
+import adminBootcampRoutes from "./routes/adminBootcamp.routes";
+import taskRoutes from "./routes/task.routes";
+import studentTaskRoutes from "./routes/studentTask.routes";
+import studentSubmissionRoutes from "./routes/studentSubmission.routes";
+import instructorRoutes from "./routes/instructor.routes";
+import groupsRoute from "./routes/groups.routes";
+import progressRoutes from "./routes/progress.routes";
+import gradingRoutes from "./routes/grading.routes";
+import studentFeedbackRoutes from "./routes/studentFeedback.routes";
+import instructorFeedbackRoutes from "./routes/instructorFeedback.routes";
+import rosterRoutes from "./routes/roster.routes";
+import notificationsRoutes from "./routes/notifications.routes";
+import reportsRoutes from "./routes/reports.routes";
+import protect from "./middlewares/auth";
+import BootcampModel from "./models/Bootcamp.model";
+import analyticsRoutes from "./routes/analytics.routes";
+import publicUserRoutes from "./routes/publicUser.routes";
+import bootcampRoutes from "./routes/bootcamp.routes";
 
 dotenv.config();
 
@@ -54,9 +53,9 @@ app.use("/api/admin/reports", reportsRoutes);
 app.use("/api/users", publicUserRoutes);
 
 // Public divisions endpoint for all authenticated users
-app.get("/api/divisions", protect, async (req, res) => {
+app.get("/api/divisions", protect, async (req: Request, res: Response) => {
   try {
-    const Division = (await import("./models/Division.model.js")).default;
+    const Division = (await import("./models/Division.model")).default;
     const divisions = await Division.find({ isDeleted: false })
       .sort({ name: 1 })
       .lean();
@@ -100,7 +99,7 @@ app.use("/api/attendance", attendanceRoutes);
 app.use(
   "/api/bootcamps/:bootcampId/permissions",
   protect,
-  async (req, res, next) => {
+  async (req: Request, res: Response, next: NextFunction) => {
     const { bootcampId } = req.params;
     const userId = req.user.id;
 
@@ -121,7 +120,7 @@ app.use(
   },
 );
 
-app.use((err, req, res, next) => {
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   console.error(err);
   let message = "Internal server error.";
   if (err) {
