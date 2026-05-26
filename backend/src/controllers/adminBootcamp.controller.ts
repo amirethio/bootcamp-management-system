@@ -1,6 +1,6 @@
 import { z } from "zod";
 import mongoose from "mongoose";
-
+import express, {Request , Response , NextFunction}from "express";
 import { ZodError } from "zod";
 import Bootcamp from "../models/Bootcamp.model.js";
 import User from "../models/User.model.js";
@@ -32,7 +32,7 @@ const updateBootcampSchema = z.object({
 });
 
 // create bootcamp
-export const createBootcamp = async (req, res, next) => {
+export const createBootcamp = async (req:Request, res: Response, next: NextFunction) => {
   try {
     const data = createBootcampSchema.parse(req.body);
 
@@ -233,7 +233,7 @@ export const createBootcamp = async (req, res, next) => {
 };
 
 // get all bootcamps
-export const getAllBootcamps = async (req, res, next) => {
+export const getAllBootcamps = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const bootcamps = await Bootcamp.find()
       .populate("leadInstructor", "firstName lastName email")
@@ -284,7 +284,7 @@ export const getAllBootcamps = async (req, res, next) => {
 };
 
 // get single bootcamp by id
-export const getBootcampById = async (req, res, next) => {
+export const getBootcampById = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const bootcamp = await Bootcamp.findById(req.params.id)
       .populate("leadInstructor", "firstName lastName email")
@@ -339,7 +339,7 @@ export const getBootcampById = async (req, res, next) => {
 };
 
 // assign lead instructor for the bootcamp
-export const assignLeadInstructor = async (req, res, next) => {
+export const assignLeadInstructor = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { instructorId } = assignInstructorSchema.parse(req.body);
 
@@ -384,7 +384,7 @@ export const assignLeadInstructor = async (req, res, next) => {
   }
 };
 
-export const updateBootcamp = async (req, res, next) => {
+export const updateBootcamp = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = updateBootcampSchema.parse(req.body);
 
@@ -454,7 +454,7 @@ export const updateBootcamp = async (req, res, next) => {
   }
 };
 
-export const deleteBootcamp = async (req, res, next) => {
+export const deleteBootcamp = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
 
@@ -483,7 +483,7 @@ export const deleteBootcamp = async (req, res, next) => {
   }
 };
 
-export const softDeleteBootcamp = async (req, res, next) => {
+export const softDeleteBootcamp = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
 
@@ -517,7 +517,7 @@ export const softDeleteBootcamp = async (req, res, next) => {
     next(err);
   }
 };
-export const reactivateBootcamp = async (req, res, next) => {
+export const reactivateBootcamp = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
 

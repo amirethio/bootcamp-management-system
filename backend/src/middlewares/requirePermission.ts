@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 // requirePermission.js
 import mongoose from "mongoose";
 import BootcampModel from "../models/Bootcamp.model.js";
@@ -10,7 +11,7 @@ export const requirePermission = (options = {}, student = false) => {
   const permission = typeof options === 'string' ? options : options.permission;
   const allowStudent = typeof options === 'object' ? options.student : student;
 
-  return async (req, res, next) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     // Ensure bootcampId exists in params (requires mergeParams: true in router)
     const { bootcampId } = req.params;
     const userId = req.user.id;

@@ -1,6 +1,7 @@
+import { Request, Response, NextFunction } from "express";
 import BootcampModel from "../models/Bootcamp.model";
 
-export const checkInstructor = async (req, res, next) => {
+export const checkInstructor = async (req: Request, res: Response, next: NextFunction) => {
     const { bootcampId } = req.params;
     const userId = req.user.id;
 

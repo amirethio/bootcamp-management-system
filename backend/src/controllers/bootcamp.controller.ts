@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 
 
 import Bootcamp from "../models/Bootcamp.model.js";
@@ -8,7 +9,7 @@ import Enrollment from "../models/Enrollment.model.js";
  * Get all bootcamps for the current user
  * Returns bootcamps where user is lead instructor, helper, or enrolled student
  */
-export const getMyBootcamps = async (req, res, next) => {
+export const getMyBootcamps = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.user.id;
 
@@ -119,7 +120,7 @@ export const getMyBootcamps = async (req, res, next) => {
 /**
  * Get user's role and permissions for a specific bootcamp
  */
-export const getMyBootcampRole = async (req, res, next) => {
+export const getMyBootcampRole = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { bootcampId } = req.params;
     const userId = req.user.id;
@@ -200,7 +201,7 @@ export const getMyBootcampRole = async (req, res, next) => {
  * Get bootcamp by ID for non-admin users
  * Checks if user is lead instructor, helper, or enrolled student
  */
-export const getBootcampById = async (req, res, next) => {
+export const getBootcampById = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { bootcampId } = req.params;
     const userId = req.user.id;
@@ -270,7 +271,7 @@ export const getBootcampById = async (req, res, next) => {
 
 
 // Get all bootcamps a student is enrolled in
-export const getStudentBootcamps = async (req, res) => {
+export const getStudentBootcamps = async (req: Request, res: Response) => {
   try {
     // Find all active enrollments for the current user
     const enrollments = await Enrollment.find({ student: req.user.id, status: "active" }).select("bootcamp");

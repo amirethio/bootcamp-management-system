@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import SessionModel from "../models/Session.model.js";
 import AttendanceModel from "../models/Attendance.model.js";
 import BootcampModel from "../models/Bootcamp.model.js";
@@ -23,7 +24,7 @@ const bulkAttendanceSchema = z.object({
   sessionId: z.string().min(1),
 });
 
-export const bulkMarkAttendance = async (req, res) => {
+export const bulkMarkAttendance = async (req: Request, res: Response) => {
   try {
     const { sessionId } = req.params;
     const { records } = req.body;
@@ -75,7 +76,7 @@ const getAttendanceRecordsSchema = z.object({
   sessionId: z.string().min(1),
 });
 
-export const getAttendanceSheet = async (req, res) => {
+export const getAttendanceSheet = async (req: Request, res: Response) => {
   const parsedData = getAttendanceRecordsSchema.safeParse(req.params);
   if (!parsedData.success) {
     return res
@@ -106,7 +107,7 @@ const markIndividualAttendanceSchema = z.object({
   note: z.string().optional(),
 });
 
-export const markIndividualAttendance = async (req, res) => {
+export const markIndividualAttendance = async (req: Request, res: Response) => {
   const parsedData = markIndividualAttendanceSchema.safeParse({
     ...req.body,
     ...req.params,
@@ -144,7 +145,7 @@ const markExecusedAbsenceSchema = z.object({
   note: z.string(),
 });
 
-export const markExecusedAbsence = async (req, res) => {
+export const markExecusedAbsence = async (req: Request, res: Response) => {
   const parsedData = markExecusedAbsenceSchema.safeParse({
     ...req.body,
     ...req.params,
@@ -180,7 +181,7 @@ const attendanceReportSchema = z.object({
   bootcampId: z.string().min(1),
 });
 
-export const attendanceReport = async (req, res) => {
+export const attendanceReport = async (req: Request, res: Response) => {
   const parsedData = attendanceReportSchema.safeParse(req.params);
 
   if (!parsedData.success)
@@ -224,7 +225,7 @@ const exportAttendanceReportSchema = z.object({
   bootcampId: z.string().min(1),
 });
 
-export const exportAttendanceReport = async (req, res) => {
+export const exportAttendanceReport = async (req: Request, res: Response) => {
   const parsedData = exportAttendanceReportSchema.safeParse(req.params);
   if (!parsedData.success)
     return res.status(400).json({
@@ -343,7 +344,7 @@ const getPersonalAttendanceSchema = z.object({
   bootcampId: z.string().min(1),
 });
 
-export const getPersonalAttendance = async (req, res) => {
+export const getPersonalAttendance = async (req: Request, res: Response) => {
   const parsedData = getPersonalAttendanceSchema.safeParse(req.params);
   if (!parsedData.success)
     return res.status(400).json({
@@ -379,7 +380,7 @@ export const getPersonalAttendance = async (req, res) => {
   }
 };
 
-export const getPersonalAttendancePercentage = async (req, res) => {
+export const getPersonalAttendancePercentage = async (req: Request, res: Response) => {
   const parsedData = getPersonalAttendanceSchema.safeParse(req.params);
   if (!parsedData.success)
     return res.status(400).json({
@@ -416,7 +417,7 @@ const generateQRSchema = z.object({
   sessionId: z.string().min(1, "Session ID is required"),
 });
 
-export const generateQRForSession = async (req, res) => {
+export const generateQRForSession = async (req: Request, res: Response) => {
   const parseResult = generateQRSchema.safeParse(req.params);
   if (!parseResult.success) {
     return res.status(400).json({
@@ -489,7 +490,7 @@ export const generateQRForSession = async (req, res) => {
 };
 
 // Deactivate QR code
-export const deactivateQR = async (req, res) => {
+export const deactivateQR = async (req: Request, res: Response) => {
   const parseResult = generateQRSchema.safeParse(req.params);
   if (!parseResult.success) {
     return res.status(400).json({
@@ -531,7 +532,7 @@ const scanQRSchema = z.object({
   qrToken: z.string().min(1, "QR token is required"),
 });
 
-export const scanQRAndMarkAttendance = async (req, res) => {
+export const scanQRAndMarkAttendance = async (req: Request, res: Response) => {
   const parseResult = scanQRSchema.safeParse(req.body);
   if (!parseResult.success) {
     return res.status(400).json({
@@ -629,7 +630,7 @@ const requestPermissionSchema = z.object({
   reason: z.string().min(1, "Reason is required"),
 });
 
-export const requestAttendancePermission = async (req, res) => {
+export const requestAttendancePermission = async (req: Request, res: Response) => {
   const parseResult = requestPermissionSchema.safeParse({
     sessionId: req.params.sessionId,
     reason: req.body.reason,
@@ -703,7 +704,7 @@ const removeAttendanceSchema = z.object({
   studentId: z.string().min(1),
 });
 
-export const removeAttendance = async (req, res) => {
+export const removeAttendance = async (req: Request, res: Response) => {
   const parsedData = removeAttendanceSchema.safeParse(req.params);
   if (!parsedData.success) {
     return res
@@ -740,7 +741,7 @@ const getPermissionRequestsSchema = z.object({
   bootcampId: z.string().min(1, "Bootcamp ID is required"),
 });
 
-export const getPermissionRequests = async (req, res) => {
+export const getPermissionRequests = async (req: Request, res: Response) => {
   const parseResult = getPermissionRequestsSchema.safeParse(req.params);
   if (!parseResult.success) {
     return res.status(400).json({
@@ -781,7 +782,7 @@ const reviewPermissionSchema = z.object({
   note: z.string().optional(),
 });
 
-export const reviewPermissionRequest = async (req, res) => {
+export const reviewPermissionRequest = async (req: Request, res: Response) => {
   const parseResult = reviewPermissionSchema.safeParse({
     requestId: req.params.requestId,
     action: req.body.action,
@@ -848,7 +849,7 @@ const getLiveAttendanceSchema = z.object({
   sessionId: z.string().min(1, "Session ID is required"),
 });
 
-export const getLiveAttendance = async (req, res) => {
+export const getLiveAttendance = async (req: Request, res: Response) => {
   const parseResult = getLiveAttendanceSchema.safeParse(req.params);
   if (!parseResult.success) {
     return res.status(400).json({
@@ -936,7 +937,7 @@ const finalizeAttendanceSchema = z.object({
   sessionId: z.string().min(1, "Session ID is required"),
 });
 
-export const finalizeAttendance = async (req, res) => {
+export const finalizeAttendance = async (req: Request, res: Response) => {
   const parseResult = finalizeAttendanceSchema.safeParse(req.params);
   if (!parseResult.success) {
     return res.status(400).json({
@@ -1056,7 +1057,7 @@ export const finalizeAttendance = async (req, res) => {
 };
 
 // Get the logged-in student's own permission requests
-export const getMyPermissionRequests = async (req, res) => {
+export const getMyPermissionRequests = async (req: Request, res: Response) => {
   try {
     const studentId = req.user.id;
 

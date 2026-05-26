@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import User from "../models/User.model.js";
@@ -88,7 +89,7 @@ const createUserSchema = z.object({
   }),
 });
 
-export async function createUser(req, res) {
+export async function createUser(req: Request, res: Response) {
   const parseResult = createUserSchema.safeParse(req.body ?? {});
   if (!parseResult.success) {
     const error = parseResult.error.errors[0];
@@ -353,7 +354,7 @@ export async function createUser(req, res) {
   }
 }
 
-export async function listUsers(req, res) {
+export async function listUsers(req: Request, res: Response) {
   const { role, division, status, page = 1, limit = 20, search } = req.query;
   const filter = {};
 
@@ -469,7 +470,7 @@ export async function listUsers(req, res) {
   });
 }
 
-export async function getUserById(req, res) {
+export async function getUserById(req: Request, res: Response) {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, {
@@ -496,7 +497,7 @@ export async function getUserById(req, res) {
   });
 }
 
-export async function updateUser(req, res) {
+export async function updateUser(req: Request, res: Response) {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, {
@@ -627,7 +628,7 @@ export async function updateUser(req, res) {
   }
 }
 
-export async function deleteUser(req, res) {
+export async function deleteUser(req: Request, res: Response) {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, {
@@ -654,7 +655,7 @@ export async function deleteUser(req, res) {
   });
 }
 
-export async function updateStatus(req, res) {
+export async function updateStatus(req: Request, res: Response) {
   const { id } = req.params;
   const { status } = req.body;
   if (!mongoose.isValidObjectId(id)) {
@@ -701,7 +702,7 @@ const createUserByInstructorSchema = z.object({
   bootcampId: z.string().min(1, "Bootcamp ID is required."),
 });
 
-export async function createUserByInstructor(req, res) {
+export async function createUserByInstructor(req: Request, res: Response) {
   const parseResult = createUserByInstructorSchema.safeParse(req.body ?? {});
   if (!parseResult.success) {
     const error = parseResult.error.errors[0];

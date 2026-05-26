@@ -1,10 +1,11 @@
+import { Request, Response, NextFunction } from "express";
 import z from "zod"
 import BootcampModel from "../models/Bootcamp.model.js"
 import EnrollmentModel from "../models/Enrollment.model.js"
 import TaskModel from "../models/Task.model.js"
 import SubmissionModel from "../models/Submission.model.js"
 
-export const getAssignedTasks = async (req, res) => {
+export const getAssignedTasks = async (req: Request, res: Response) => {
     try {
         const enrollments = await EnrollmentModel.find({
             student: req.user.id,
@@ -45,7 +46,7 @@ export const getAssignedTasks = async (req, res) => {
 const getTaskDetailSchema = z.object({
     taskId: z.string().min(1, "Task ID is required")
 })
-export const getTaskDetail = async (req, res) => {
+export const getTaskDetail = async (req: Request, res: Response) => {
     const parseResult = getTaskDetailSchema.safeParse(req.params)
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(e => e.message)
@@ -101,7 +102,7 @@ const submitTaskSchema = z.object({
     taskId: z.string().min(1, "Task ID is required")
 })
 
-export const submitTask = async (req, res) => {
+export const submitTask = async (req: Request, res: Response) => {
     const studentId = req.user.id;
 
     const parseResult = submitTaskSchema.safeParse({ ...req.body, taskId: req.params.taskId });

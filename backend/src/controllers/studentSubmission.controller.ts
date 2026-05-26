@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import z from "zod";
 import SubmissionModel from "../models/Submission.model.js";
 
@@ -5,7 +6,7 @@ const updateSubmissionSchema = z.object({
     githubLink: z.string().url("Invalid GitHub URL").optional(),
     submissionId: z.string().min(1, "Submission ID is required")
 })
-export const updateSubmission = async (req, res) => {
+export const updateSubmission = async (req: Request, res: Response) => {
     const studentId = req.user.id
 
     const parseResult = updateSubmissionSchema.safeParse({ 
@@ -68,7 +69,7 @@ export const updateSubmission = async (req, res) => {
     }
 }
 
-export const getPersonalSubmissions = async (req, res) => {
+export const getPersonalSubmissions = async (req: Request, res: Response) => {
     const studentId = req.user.id
     try {
         const submissions = await SubmissionModel.find({ student: studentId })
@@ -95,7 +96,7 @@ export const getPersonalSubmissions = async (req, res) => {
 const getSubmissionGradeSchema = z.object({
     submissionId: z.string().min(1, "Submission ID is required")
 })
-export const getSubmissionGrade = async (req, res) => {
+export const getSubmissionGrade = async (req: Request, res: Response) => {
     const studentId = req.user.id
     const parseResult = getSubmissionGradeSchema.safeParse({ submissionId: req.params.submissionId });
     if (!parseResult.success) {

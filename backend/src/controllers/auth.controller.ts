@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import UserModel from "../models/User.model.js";
 import bcrypt from "bcrypt";
 import {
@@ -8,7 +9,7 @@ import {
 import jwt from "jsonwebtoken";
 import transporter from "../utils/mailer.js";
 
-export const login = async (req, res) => {
+export const login = async (req: Request, res: Response) => {
   const { username, password } = req.body;
 
   if (!username || !password) {
@@ -62,7 +63,7 @@ export const login = async (req, res) => {
   }
 };
 
-export const refreshToken = async (req, res) => {
+export const refreshToken = async (req: Request, res: Response) => {
   const { refreshToken } = req.body;
   if (!refreshToken)
     return res.status(400).json({ message: "Refresh token is required" });
@@ -85,7 +86,7 @@ export const refreshToken = async (req, res) => {
   }
 };
 
-export const resetRequest = async (req, res) => {
+export const resetRequest = async (req: Request, res: Response) => {
   const { email } = req.body;
   if (!email) return res.status(400).json({ message: "Email is required" });
 
@@ -121,7 +122,7 @@ export const resetRequest = async (req, res) => {
   }
 };
 
-export const resetConfirm = async (req, res) => {
+export const resetConfirm = async (req: Request, res: Response) => {
   const { token, newPassword } = req.body;
   if (!token || !newPassword)
     return res
@@ -149,7 +150,7 @@ export const resetConfirm = async (req, res) => {
   }
 };
 
-export const changePassword = async (req, res) => {
+export const changePassword = async (req: Request, res: Response) => {
   const { id } = req.user;
   const { currentPassword, newPassword } = req.body;
 
@@ -177,7 +178,7 @@ export const changePassword = async (req, res) => {
   }
 };
 
-export const profile = async (req, res) => {
+export const profile = async (req: Request, res: Response) => {
   const { id } = req.user;
   try {
     const user = await UserModel.findById(id).select("-password -refreshToken");
@@ -188,7 +189,7 @@ export const profile = async (req, res) => {
   }
 };
 
-export const updateProfile = async (req, res) => {
+export const updateProfile = async (req: Request, res: Response) => {
   const { id } = req.user;
   const { firstName, lastName, email, username } = req.body;
 
@@ -207,7 +208,7 @@ export const updateProfile = async (req, res) => {
   }
 };
 
-export const logout = async (req, res) => {
+export const logout = async (req: Request, res: Response) => {
   const { id } = req.user;
   try {
     const user = await UserModel.findById(id);

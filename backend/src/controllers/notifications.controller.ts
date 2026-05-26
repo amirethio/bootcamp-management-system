@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import z from "zod";
 import NotificationsModel from "../models/Notifications.model.js"
 import UserModel from "../models/User.model.js";
@@ -7,7 +8,7 @@ const paginationSchema = z.object({
     limit: z.number().int().positive().max(100).default(20)
 });
 
-export const getNotifications = async (req, res) => {
+export const getNotifications = async (req: Request, res: Response) => {
     // Ensure page and limit are numbers if present
     const query = { ...req.query };
     if (query.page !== undefined) query.page = Number(query.page);
@@ -44,7 +45,7 @@ export const getNotifications = async (req, res) => {
     }
 }
 
-export const unreadCount = async (req, res) => {
+export const unreadCount = async (req: Request, res: Response) => {
     try {
         const count = await NotificationsModel.countDocuments({ userId: req.user.id, isRead: false });
 
@@ -63,7 +64,7 @@ export const unreadCount = async (req, res) => {
 const markAsReadSchema = z.object({ 
     notificationId: z.string().min(1, "Notification ID is required")
  })
-export const markAsRead = async (req, res) => {
+export const markAsRead = async (req: Request, res: Response) => {
     const parseResult = markAsReadSchema.safeParse(req.params);
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(e => e.message).join(", ");
@@ -98,7 +99,7 @@ export const markAsRead = async (req, res) => {
     }
 }
 
-export const markAllAsRead = async (req, res) => {
+export const markAllAsRead = async (req: Request, res: Response) => {
     try {
         const result = await NotificationsModel.updateMany(
             { userId: req.user.id, isRead: false },
@@ -117,7 +118,7 @@ export const markAllAsRead = async (req, res) => {
     }
 }
 
-export const deleteNotification = async (req, res) => {
+export const deleteNotification = async (req: Request, res: Response) => {
     const parseResult = markAsReadSchema.safeParse(req.params);
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(e => e.message).join(", ");
@@ -161,7 +162,7 @@ const preferenceSchema = z.object({
     }).optional()
 })
 
-export const updateUserNotificationPreference = async (req, res) => {
+export const updateUserNotificationPreference = async (req: Request, res: Response) => {
     const userId = req.user.id;
     const parseResult = preferenceSchema.safeParse(req.body);
     if(!parseResult.success) {

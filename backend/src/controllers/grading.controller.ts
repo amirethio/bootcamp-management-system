@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import z from "zod"
 import SubmissionModel from "../models/Submission.model.js"
 import TaskModel from "../models/Task.model.js"
@@ -5,7 +6,7 @@ import { sendNotification } from "../utils/sendNotification.js";
 import UserModel from "../models/User.model.js";
 import BootcampModel from "../models/Bootcamp.model.js";
 
-export const pendingSubmissions = async (req, res) => {
+export const pendingSubmissions = async (req: Request, res: Response) => {
     try {
         const { bootcampId } = req.params;
 
@@ -37,7 +38,7 @@ export const pendingSubmissions = async (req, res) => {
 const getStudentSubmissionSchema = z.object({
     submissionId: z.string().min(1, "Submission ID is required")
 })
-export const getStudentSubmission = async (req, res) => {
+export const getStudentSubmission = async (req: Request, res: Response) => {
     const parseResult = getStudentSubmissionSchema.safeParse(req.params)
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(e => e.message).join(", ")
@@ -77,7 +78,7 @@ const gradeSchema = z.object({
     score: z.number().min(0, "Score must be at least 0").max(100, "Score cannot exceed 100"),
     instructorFeedback: z.string()
 })
-export const gradeSubmission = async (req, res) => {
+export const gradeSubmission = async (req: Request, res: Response) => {
     const parseResult = gradeSchema.safeParse({
         submissionId: req.params.submissionId,
         score: req.body.score,
@@ -139,7 +140,7 @@ const returnSubmissionSchema = z.object({
     instructorFeedback: z.string().min(1, "Instructor feedback is required"),
     submissionId: z.string().min(1, "Submission ID is required")
 })
-export const returnForReSubmission = async (req, res) => {
+export const returnForReSubmission = async (req: Request, res: Response) => {
     const parseResult = returnSubmissionSchema.safeParse({
         instructorFeedback: req.body.instructorFeedback,
         submissionId: req.params.submissionId

@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import z from "zod"
 import TaskModel from "../models/Task.model.js"
 import BootcampModel from "../models/Bootcamp.model.js"
@@ -16,7 +17,7 @@ const createTaskSchema = z.object({
     }),
     maxScore: z.number().optional()
 })
-export const createTask = async (req, res) => {
+export const createTask = async (req: Request, res: Response) => {
     const parseResult = createTaskSchema.safeParse({
         title: req.body.title,
         description: req.body.description,
@@ -64,7 +65,7 @@ export const createTask = async (req, res) => {
 const getTasksSchema = z.object({
     bootcampId: z.string().min(1, "Bootcamp ID is required")
 })
-export const getAllTasks = async (req, res) => {
+export const getAllTasks = async (req: Request, res: Response) => {
     const parseResult = getTasksSchema.safeParse({
         bootcampId: req.params.bootcampId
     })
@@ -101,7 +102,7 @@ const getTaskByIdSchema = z.object({
     bootcampId: z.string().min(1, "Bootcamp ID is required"),
     taskId: z.string().min(1, "Task ID is required")
 })
-export const getTaskById = async (req, res) => {
+export const getTaskById = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse({
         bootcampId: req.params.bootcampId,
         taskId: req.params.taskId
@@ -148,7 +149,7 @@ const updateTaskSchema = z.object({
     bootcampId: z.string().min(1, "Bootcamp ID is required"),
     taskId: z.string().min(1, "Task ID is required")
 })
-export const updateTask = async (req, res) => {
+export const updateTask = async (req: Request, res: Response) => {
     const parseResult = updateTaskSchema.safeParse({
         title: req.body.title,
         description: req.body.description,
@@ -197,7 +198,7 @@ export const updateTask = async (req, res) => {
 
 }
 
-export const deleteTask = async (req, res) => {
+export const deleteTask = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse({
         bootcampId: req.params.bootcampId,
         taskId: req.params.taskId
@@ -228,7 +229,7 @@ export const deleteTask = async (req, res) => {
     }
 }
 
-export const getAllSubmissionForTask = async (req, res) => {
+export const getAllSubmissionForTask = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse(req.params)
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(err => err.message)
@@ -259,7 +260,7 @@ export const getAllSubmissionForTask = async (req, res) => {
     }
 }
 
-export const getSubmissionStats = async (req, res) => {
+export const getSubmissionStats = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse(req.params)
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(err => err.message)

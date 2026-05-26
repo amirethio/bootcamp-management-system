@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import z from "zod"
 import SessionModel from "../models/Session.model.js";
 import FeedbackModel from "../models/Feedback.model.js";
@@ -13,7 +14,7 @@ const requestFeedbackSchema = z.object({
   bootcampId: z.string().min(1, "Bootcamp ID is required"),
   sessionId: z.string().min(1, "Session ID is required"),
 });
-export const requestSessionFeedback = async (req, res) => {
+export const requestSessionFeedback = async (req: Request, res: Response) => {
   const parseResult = requestFeedbackSchema.safeParse(req.params);
   if (!parseResult.success) {
     const errors = parseResult.error.errors.map(e => e.message).join(", ");
@@ -69,7 +70,7 @@ export const requestSessionFeedback = async (req, res) => {
 
 
 // Get all feedback for a session (instructor only)
-export const getSessionFeedback = async (req, res) => {
+export const getSessionFeedback = async (req: Request, res: Response) => {
   try {
     const { sessionId } = req.params;
     const userId = req.user.id;
@@ -147,7 +148,7 @@ export const getSessionFeedback = async (req, res) => {
 const getFeedbackPerBootcampSchema = z.object({
     bootcampId: z.string().min(1, "Bootcamp ID is required")
 })
-export const getFeedbackPerBootcamp = async (req, res) => {
+export const getFeedbackPerBootcamp = async (req: Request, res: Response) => {
     const parseResult = getFeedbackPerBootcampSchema.safeParse(req.params);
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(e => e.message).join(", ")
@@ -185,7 +186,7 @@ export const getFeedbackPerBootcamp = async (req, res) => {
 const getFeedbackPerSessionSchema = z.object({
     sessionId: z.string().min(1, "Session ID is required")
 })
-export const getFeedbackPerSession = async (req, res) => {
+export const getFeedbackPerSession = async (req: Request, res: Response) => {
     const parseResult = getFeedbackPerSessionSchema.safeParse(req.params);
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(e => e.message).join(", ")
@@ -216,7 +217,7 @@ export const getFeedbackPerSession = async (req, res) => {
     }
 }
 
-export const instructorFeedbackStats = async (req, res) => {
+export const instructorFeedbackStats = async (req: Request, res: Response) => {
     const parseResult = getFeedbackPerBootcampSchema.safeParse(req.params);
     if(!parseResult.success) {
         const errors = parseResult.error.errors.map(e => e.message).join(", ")

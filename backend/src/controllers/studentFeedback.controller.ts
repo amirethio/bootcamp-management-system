@@ -1,9 +1,10 @@
+import { Request, Response, NextFunction } from "express";
 import SessionModel from "../models/Session.model.js";
 import FeedbackModel from "../models/Feedback.model.js";
 import AttendanceModel from "../models/Attendance.model.js";
 import z from "zod";
 
-export const getFeedbackAwaitingSessions = async (req, res) => {
+export const getFeedbackAwaitingSessions = async (req: Request, res: Response) => {
   try {
     const studentId = req.user.id; 
     const attendedSessions = await AttendanceModel.find({ student: studentId });
@@ -32,7 +33,7 @@ const submitFeedbackSchema = z.object({
     rating: z.number().min(1).max(5),
     comment: z.string().optional()
 })
-export const submitSessionFeedback = async (req, res) => {
+export const submitSessionFeedback = async (req: Request, res: Response) => {
     const parseResult = submitFeedbackSchema.safeParse({
         sessionId: req.params.sessionId,
         rating: req.body.rating,
@@ -96,7 +97,7 @@ export const submitSessionFeedback = async (req, res) => {
 const getOwnFeedbackSubmissionsSchema = z.object({
     sessionId: z.string().nonempty()
 })
-export const getOwnFeedbackSubmissions = async (req, res) => {
+export const getOwnFeedbackSubmissions = async (req: Request, res: Response) => {
     const parseResult = getOwnFeedbackSubmissionsSchema.safeParse({
         sessionId: req.params.sessionId
     })
@@ -129,7 +130,7 @@ const updateSessionFeedbackSchema = z.object({
     rating: z.number().min(1).max(5).optional(),
     comment: z.string().optional()
 })
-export const updateSessionFeedback = async (req, res) => {
+export const updateSessionFeedback = async (req: Request, res: Response) => {
     const parseResult = updateSessionFeedbackSchema.safeParse({
         sessionId: req.params.sessionId,
         rating: req.body.rating,

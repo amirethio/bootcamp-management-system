@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import userModel from "../models/User.model.js";
 import GroupModel from "../models/Group.model.js";
@@ -20,7 +21,7 @@ const updateGroupSchema = z.object({
   name: z.string().min(2, "group name is required").trim().optional(),
   description: z.string().optional(),
 });
-export const createGroup = async (req, res) => {
+export const createGroup = async (req: Request, res: Response) => {
   console.log("its inside create group");
 
   try {
@@ -105,7 +106,7 @@ export const createGroup = async (req, res) => {
   }
 };
 
-export const addGroupMembers = async (req, res) => {
+export const addGroupMembers = async (req: Request, res: Response) => {
   try {
     const { bootcampId, groupId } = req.params;
     const userId = req.user.id;
@@ -209,7 +210,7 @@ export const addGroupMembers = async (req, res) => {
   }
 };
 
-export const removeStudent = async (req, res) => {
+export const removeStudent = async (req: Request, res: Response) => {
   const { bootcampId, groupId, studentId } = req.params;
   try {
     const group = await GroupModel.findOne({
@@ -255,7 +256,7 @@ export const removeStudent = async (req, res) => {
   }
 };
 
-export const getMyGroup = async (req, res) => {
+export const getMyGroup = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
   const userId = req.user.id;
 
@@ -287,7 +288,7 @@ export const getMyGroup = async (req, res) => {
   }
 };
 
-export const deleteGroup = async (req, res) => {
+export const deleteGroup = async (req: Request, res: Response) => {
   const { bootcampId, groupId } = req.params;
 
   try {
@@ -324,7 +325,7 @@ export const deleteGroup = async (req, res) => {
   }
 };
 
-export const getAllGroups = async (req, res) => {
+export const getAllGroups = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {
@@ -344,7 +345,7 @@ export const getAllGroups = async (req, res) => {
 
 // get group detail with members
 
-export const getGroupDetails = async (req, res) => {
+export const getGroupDetails = async (req: Request, res: Response) => {
   const { bootcampId, groupId } = req.params;
 
   try {
@@ -382,7 +383,7 @@ export const getGroupDetails = async (req, res) => {
   }
 };
 
-export const updateGroup = async (req, res) => {
+export const updateGroup = async (req: Request, res: Response) => {
   const { bootcampId, groupId } = req.params;
 
   try {
@@ -442,7 +443,7 @@ export const updateGroup = async (req, res) => {
   }
 };
 
-export const getAvailableStudents = async (req, res) => {
+export const getAvailableStudents = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {

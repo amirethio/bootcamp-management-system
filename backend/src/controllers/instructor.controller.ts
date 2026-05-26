@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import bootcamp from "./../models/Bootcamp.model.js";
 import UserModel from "../models/User.model.js";
 import z from "zod";
@@ -18,7 +19,7 @@ const addUserSchema = z.object({
   }),
 });
 
-export const getBootcamps = async (req, res) => {
+export const getBootcamps = async (req: Request, res: Response) => {
   try {
     const user = req.user;
     const bootcampData = await bootcamp.find({
@@ -35,7 +36,7 @@ export const getBootcamps = async (req, res) => {
   }
 };
 
-export const getSingleBootcamp = async (req, res) => {
+export const getSingleBootcamp = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
   const userId = req.user.id;
   try {
@@ -52,7 +53,7 @@ export const getSingleBootcamp = async (req, res) => {
   }
 };
 
-export const addHelper = async (req, res) => {
+export const addHelper = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   console.log('=== ADD HELPER DEBUG ===');
@@ -237,7 +238,7 @@ export const addHelper = async (req, res) => {
   }
 };
 
-export const updateHelper = async (req, res) => {
+export const updateHelper = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {
@@ -275,7 +276,7 @@ export const updateHelper = async (req, res) => {
   }
 };
 
-export const getHelpersData = async (req, res) => {
+export const getHelpersData = async (req: Request, res: Response) => {
   const bootcampId = req.params.bootcampId;
   const helperId = req.params.helperId;
   try {
@@ -298,7 +299,7 @@ export const getHelpersData = async (req, res) => {
   }
 };
 
-export const deleteHelper = async (req, res, next) => {
+export const deleteHelper = async (req: Request, res: Response, next: NextFunction) => {
   const bootcampId = req.params.bootcampId;
   const helperId = req.params.helperId;
   try {
@@ -322,7 +323,7 @@ export const deleteHelper = async (req, res, next) => {
   }
 };
 
-export const getAllHelpers = async (req, res) => {
+export const getAllHelpers = async (req: Request, res: Response) => {
   const bootcampId = req.params.bootcampId;
 
   try {

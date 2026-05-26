@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 
 import EnrollmentModel from "../models/Enrollment.model.js";
 import z from "zod";
@@ -17,7 +18,7 @@ const updateStatusSchema = z.object({
   status: z.enum(["active", "dropped", "completed"]),
 });
 
-export const addSingleStudent = async (req, res) => {
+export const addSingleStudent = async (req: Request, res: Response) => {
   const bootcampId = req.params.bootcampId;
 
   try {
@@ -97,7 +98,7 @@ export const addSingleStudent = async (req, res) => {
   }
 };
 
-export const addStudentsInBulk = async (req, res) => {
+export const addStudentsInBulk = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {
@@ -174,7 +175,7 @@ export const addStudentsInBulk = async (req, res) => {
   }
 };
 
-export const listAllStudents = async (req, res) => {
+export const listAllStudents = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {
@@ -200,7 +201,7 @@ export const listAllStudents = async (req, res) => {
   }
 };
 
-export const getSingleStudent = async (req, res) => {
+export const getSingleStudent = async (req: Request, res: Response) => {
   const { bootcampId, studentId } = req.params;
 
   try {
@@ -230,7 +231,7 @@ export const getSingleStudent = async (req, res) => {
   }
 };
 
-export const permanentlyRemoveStudent = async (req, res) => {
+export const permanentlyRemoveStudent = async (req: Request, res: Response) => {
   const { bootcampId, studentId } = req.params;
 
   try {
@@ -274,7 +275,7 @@ export const permanentlyRemoveStudent = async (req, res) => {
   }
 };
 
-export const updateStudentStatus = async (req, res) => {
+export const updateStudentStatus = async (req: Request, res: Response) => {
   const { bootcampId, studentId } = req.params;
 
   try {
@@ -338,13 +339,13 @@ export const updateStudentStatus = async (req, res) => {
   }
 };
 
-export const getStudentAttendance = async (req, res) => {
+export const getStudentAttendance = async (req: Request, res: Response) => {
   const { bootcampId, studentId } = req.params;
   try {
   } catch (error) {}
 };
 
-export const getStudetSubmission = async (req, res) => {
+export const getStudetSubmission = async (req: Request, res: Response) => {
   const { bootcampId, studentId } = req.params;
 
   try {

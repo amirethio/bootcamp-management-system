@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import mongoose from "mongoose";
 import SessionModel from "../models/Session.model.js";
@@ -76,7 +77,7 @@ const checkConflicts = async (excludeSessionId, teacher, location, start, end) =
 
 // --- CONTROLLERS ---
 
-export const createSession = async (req, res) => {
+export const createSession = async (req: Request, res: Response) => {
   try {
     const { bootcampId } = req.params;
     if (!mongoose.isValidObjectId(bootcampId)) {
@@ -123,7 +124,7 @@ export const createSession = async (req, res) => {
   }
 };
 
-export const updateSession = async (req, res) => {
+export const updateSession = async (req: Request, res: Response) => {
   try {
     const { bootcampId, sessionId } = req.params;
     if (!mongoose.isValidObjectId(bootcampId) || !mongoose.isValidObjectId(sessionId)) {
@@ -171,7 +172,7 @@ export const updateSession = async (req, res) => {
   }
 };
 
-export const getBootcampSessions = async (req, res) => {
+export const getBootcampSessions = async (req: Request, res: Response) => {
   try {
     const { bootcampId } = req.params;
     const { teacher, startTime, endTime, division } = req.query;
@@ -192,7 +193,7 @@ export const getBootcampSessions = async (req, res) => {
   }
 };
 
-export const getSingleSession = async (req, res) => {
+export const getSingleSession = async (req: Request, res: Response) => {
   try {
     const { sessionId } = req.params;
     if (!mongoose.isValidObjectId(sessionId)) return res.status(400).json({ error: "Invalid ID" });
@@ -206,7 +207,7 @@ export const getSingleSession = async (req, res) => {
   }
 };
 
-export const startSession = async (req, res) => {
+export const startSession = async (req: Request, res: Response) => {
   try {
     const { sessionId } = req.params;
     const session = await SessionModel.findById(sessionId);
@@ -225,7 +226,7 @@ export const startSession = async (req, res) => {
   }
 };
 
-export const endSession = async (req, res) => {
+export const endSession = async (req: Request, res: Response) => {
   try {
     const { sessionId } = req.params;
     const session = await SessionModel.findById(sessionId);
@@ -272,7 +273,7 @@ export const endSession = async (req, res) => {
   }
 };
 
-export const cancelSession = async (req, res) => {
+export const cancelSession = async (req: Request, res: Response) => {
   try {
     const session = await SessionModel.findByIdAndUpdate(req.params.sessionId, { status: "Cancelled" }, { new: true });
     return res.status(200).json({ message: "Session cancelled", session });
@@ -281,7 +282,7 @@ export const cancelSession = async (req, res) => {
   }
 };
 
-export const deleteSession = async (req, res) => {
+export const deleteSession = async (req: Request, res: Response) => {
   try {
     await SessionModel.deleteOne({ _id: req.params.sessionId });
     return res.status(200).json({ message: "Session deleted permanently" });

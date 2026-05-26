@@ -6,6 +6,7 @@ import {
   updateDivisionSchema,
 } from "../validators/division.validation.js";
 import { ZodError } from "zod";
+import { Request, Response, NextFunction } from "express";
 
 import {
   createDivision,
@@ -19,7 +20,11 @@ import {
 
 // create a new division
 
-export async function createDivisionHandler(req, res, next) {
+export async function createDivisionHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const value = createDivisionSchema.parse(req.body);
     const created = await createDivision(value);
@@ -50,7 +55,11 @@ export async function createDivisionHandler(req, res, next) {
 
 // list divisions
 
-export async function listDivisions(req, res, next) {
+export async function listDivisions(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const divisions = await listDivisionsWithStats();
 
@@ -75,7 +84,11 @@ export async function listDivisions(req, res, next) {
 
 // update a division
 
-export async function updateDivisionHandler(req, res, next) {
+export async function updateDivisionHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const { id } = req.params;
     if (!mongoose.isValidObjectId(id)) {
@@ -126,7 +139,11 @@ export async function updateDivisionHandler(req, res, next) {
 
 // get division statistics
 
-export async function getDivisionStatisticsHandler(req, res, next) {
+export async function getDivisionStatisticsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const { id } = req.params;
     if (!mongoose.isValidObjectId(id)) {
@@ -158,7 +175,11 @@ export async function getDivisionStatisticsHandler(req, res, next) {
   }
 }
 
-export async function getDivisionDetail(req, res, next) {
+export async function getDivisionDetail(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const { id } = req.params;
 
@@ -194,7 +215,11 @@ export async function getDivisionDetail(req, res, next) {
 }
 
 //delete division
-export async function deleteDivisionHandler(req, res, next) {
+export async function deleteDivisionHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const { id } = req.params;
 
@@ -228,7 +253,11 @@ export async function deleteDivisionHandler(req, res, next) {
 }
 
 //reactivate division
-export async function reactivateDivisionHandler(req, res, next) {
+export async function reactivateDivisionHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const { id } = req.params;
 

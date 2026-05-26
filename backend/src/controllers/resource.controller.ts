@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import Resource from "../models/Resource.model.js";
 import z from "zod";
@@ -15,7 +16,7 @@ const createResourceSchema = z.object({
 
 // handles upload of all allowed types
 
-export async function createResource(req, res) {
+export async function createResource(req: Request, res: Response) {
     try {
         const { title, type } = req.body;
         const { bootcampId, sessionId } = req.params;
@@ -84,7 +85,7 @@ const getResourcesSchema = z.object({
     bootcampId: z.string().min(1, "Bootcamp ID is required."),
     sessionId: z.string().optional(),
 })
-export async function getResources(req, res) {
+export async function getResources(req: Request, res: Response) {
     const parseResult = getResourcesSchema.safeParse({
         bootcampId: req.params.bootcampId,
         sessionId: req.params.sessionId,
@@ -123,7 +124,7 @@ const getResourceByIdSchema = z.object({
     bootcampId: z.string().min(1, "Bootcamp ID is required."),
     sessionId: z.string().optional(),
 })
-export async function getResourceById(req, res) {
+export async function getResourceById(req: Request, res: Response) {
     const parseResult = getResourceByIdSchema.safeParse({
         resourceId: req.params.resourceId,
         bootcampId: req.params.bootcampId,
@@ -171,7 +172,7 @@ const downloadResourceSchema = z.object({
     bootcampId: z.string().min(1, "Bootcamp ID is required."),
     sessionId: z.string().optional(),
 })
-export async function downloadResource(req, res) {
+export async function downloadResource(req: Request, res: Response) {
     const parseResult = downloadResourceSchema.safeParse({
         resourceId: req.params.resourceId,
         bootcampId: req.params.bootcampId,
@@ -225,7 +226,7 @@ export async function downloadResource(req, res) {
 const deleteResourceSchema = z.object({
     resourceId: z.string().min(1, "Resource ID is required."),
 })
-export async function deleteResource(req, res) {
+export async function deleteResource(req: Request, res: Response) {
     const parseResult = deleteResourceSchema.safeParse({
         resourceId: req.params.resourceId,
     });
@@ -269,7 +270,7 @@ const updateResourceMetaDataSchema = z.object({
     sessionId: z.string().optional(),
 })
 
-export async function updateResourceMetaData(req, res) {
+export async function updateResourceMetaData(req: Request, res: Response) {
     const parseResult = updateResourceMetaDataSchema.safeParse({
         ...req.body,
         ...req.params,

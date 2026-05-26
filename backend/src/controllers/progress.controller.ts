@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import z from "zod";
 import GroupModel from "../models/Group.model.js";
 import GroupMemberModel from "../models/groupMember.model.js";
@@ -14,7 +15,7 @@ const updateProgressSchema = z.object({
   description: z.string().min(1, "Description is required").optional(),
   link: z.string().url("Link must be a valid URL").optional(),
 });
-export const createProgress = async (req, res) => {
+export const createProgress = async (req: Request, res: Response) => {
   const { groupId } = req.params;
   const userId = req.user.id;
 
@@ -82,7 +83,7 @@ export const createProgress = async (req, res) => {
   }
 };
 
-export const updateProgressDetail = async (req, res) => {
+export const updateProgressDetail = async (req: Request, res: Response) => {
   const { progressId, groupId } = req.params;
   const userId = req.user.id;
 
@@ -125,7 +126,7 @@ export const updateProgressDetail = async (req, res) => {
     });
   }
 };
-export const getProgressDetail = async (req, res) => {
+export const getProgressDetail = async (req: Request, res: Response) => {
   const { groupId } = req.params;
   const userId = req.user.id;
 
@@ -151,7 +152,7 @@ export const getProgressDetail = async (req, res) => {
   }
 };
 
-export const getAllWeekProgress = async (req, res) => {
+export const getAllWeekProgress = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
   const weekNumber = req.query.week;
 
@@ -180,7 +181,7 @@ export const getAllWeekProgress = async (req, res) => {
   }
 };
 
-export const getMissingGroup = async (req, res) => {
+export const getMissingGroup = async (req: Request, res: Response) => {
   const { bootcampId, weekNumber } = req.params;
 
   try {

@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import { swaggerUi, swaggerSpecs } from "./swagger";
 import authRoutes from "./routes/auth.routes";
 import connectDB from "./db/db";
-import userRoutes from "./routes/user.routes";
+import userRoutes from "./routes/user.routes.js";
 import resourceRoutes from "./routes/resource.routes";
 import divisionRoutes from "./routes/division.routes";
 import sessionRoutes from "./routes/session.routes";
@@ -31,7 +31,7 @@ import bootcampRoutes from "./routes/bootcamp.routes";
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 5000;
+const port = parseInt(process.env.PORT || "5000", 10);
 const corsOptions = {
   origin: [
     "http://localhost:3000",
@@ -39,9 +39,7 @@ const corsOptions = {
   ],
 };
 
-app.use(
-  cors(corsOptions),
-);
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 
@@ -96,37 +94,37 @@ app.use("/api/bootcamps", bootcampRoutes);
 
 app.use("/api/attendance", attendanceRoutes);
 
-app.use(
-  "/api/bootcamps/:bootcampId/permissions",
-  protect,
-  async (req: Request, res: Response, next: NextFunction) => {
-    const { bootcampId } = req.params;
-    const userId = req.user.id;
+// app.use(
+//   "/api/bootcamps/:bootcampId/permissions",
+//   protect,
+//   async (req: Request, res: Response, next: NextFunction) => {
+//     const { bootcampId } = req.params;
+//     const userId = req.user.id;
 
-    try {
-      const bootcamp = await BootcampModel.findById(bootcampId);
-      const isLeadInstructor = bootcamp.leadInstructor.toString() === userId;
+//     try {
+//       const bootcamp = await BootcampModel.findById(bootcampId);
+//       const isLeadInstructor = bootcamp.leadInstructor.toString() === userId;
 
-      res.json({
-        isLeadInstructor,
-      });
-    } catch (err) {
-      console.error(err);
-      return res.status(500).json({
-        error: "Internal Server Error",
-        message: err.message,
-      });
-    }
-  },
-);
+//       res.json({
+//         isLeadInstructor,
+//       });
+//     } catch (err) {
+//       console.error(err);
+//       return res.status(500).json({
+//         error: "Internal Server Error",
+//         message: err.message,
+//       });
+//     }
+//   },
+// );
 
-app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error(err);
   let message = "Internal server error.";
   if (err) {
     if (typeof err === "string") message = err;
     else if (err.message) message = err.message;
-    else if (err.error) message = err.error;
+    else if (err instanceof Error) message = err.message;
   }
   res.status(err.status || 500).json({
     error: err.name || "Server Error",
@@ -135,10 +133,15 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   });
 });
 
-await connectDB();
 
-app.listen(port, "0.0.0.0", () => {
-  console.log("Server is running on port: " + port);
-  console.log("Access locally: http://localhost:" + port);
-  console.log("Access on network: http://<YOUR_IP>:" + port);
-});
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(port, "0.0.0.0", () => {
+    console.log("Server is running on port: " + port);
+    console.log("Access locally: http://localhost:" + port);
+    console.log("Access on network: http://<YOUR_IP>:" + port);
+  });
+};
+
+startServer();

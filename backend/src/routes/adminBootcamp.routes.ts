@@ -246,4 +246,5 @@ router.put("/:id", updateBootcamp);
 router.patch("/:id/assign-lead", assignLeadInstructor);
 router.patch("/:id/deactivate", softDeleteBootcamp);
 router.patch("/:id/reactivate", reactivateBootcamp);
+
 export default router;

@@ -1,3 +1,4 @@
+import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import BootcampModel from "../models/Bootcamp.model.js";
 import BootcampHelperModel from "../models/BootcampHelper.model.js";
@@ -26,7 +27,7 @@ async function resolveBootcampId(req) {
   return null;
 }
 
-export const attendanceManagerOnly = async (req, res, next) => {
+export const attendanceManagerOnly = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = req.user.id;
     const bootcampId = await resolveBootcampId(req);

@@ -1,10 +1,11 @@
+import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import EnrollmentModel from "../models/Enrollment.model.js";
 import AttendanceModel from "../models/Attendance.model.js";
 import TaskModel from "../models/Task.model.js";
 import SubmissionModel from "../models/Submission.model.js";
 
-export const getOverview = async (req, res) => {
+export const getOverview = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {
@@ -48,7 +49,7 @@ export const getOverview = async (req, res) => {
   }
 };
 
-export const getAttendanceTrend = async (req, res) => {
+export const getAttendanceTrend = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {
@@ -90,7 +91,7 @@ export const getAttendanceTrend = async (req, res) => {
   }
 };
 
-export const getTaskCompletion = async (req, res) => {
+export const getTaskCompletion = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {
@@ -155,7 +156,7 @@ export const getTaskCompletion = async (req, res) => {
   }
 };
 
-export const getStudentPerformance = async (req, res) => {
+export const getStudentPerformance = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;
 
   try {

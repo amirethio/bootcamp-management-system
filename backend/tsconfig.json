@@ -13,9 +13,5 @@
     "moduleResolution": "node"
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"],
-  "ts-node": {
-    "esm": false,
-    "transpileOnly": true
-  }
+  "exclude": ["node_modules", "dist"]
 }
