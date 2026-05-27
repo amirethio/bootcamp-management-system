@@ -1,15 +1,15 @@
 import { Request, Response, NextFunction } from "express";
-import UserModel from "../models/User.model.js";
+import UserModel from "../models/User.model";
 import bcrypt from "bcrypt";
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
   verifyAccessToken,
-} from "../utils/jwtHelper.js";
+} from "../utils/jwtHelper";
 
 import jwt from "jsonwebtoken";
-import transporter from "../utils/mailer.js";
+import transporter from "../utils/mailer";
 
 export const login = async (req: Request, res: Response) => {
   const { username, password } = req.body;

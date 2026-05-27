@@ -3,8 +3,8 @@ import {
   getBootcampById,
   getMyBootcamps,
   getMyBootcampRole,
-} from "../controllers/bootcamp.controller.js";
-import protect from "../middlewares/auth.js";
+} from "../controllers/bootcamp.controller";
+import protect from "../middlewares/auth";
 
 const router = express.Router({ mergeParams: true });
 

@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
-import EnrollmentModel from "../models/Enrollment.model.js";
-import AttendanceModel from "../models/Attendance.model.js";
-import TaskModel from "../models/Task.model.js";
-import SubmissionModel from "../models/Submission.model.js";
+import EnrollmentModel from "../models/Enrollment.model";
+import AttendanceModel from "../models/Attendance.model";
+import TaskModel from "../models/Task.model";
+import SubmissionModel from "../models/Submission.model";
 
 export const getOverview = async (req: Request, res: Response) => {
   const { bootcampId } = req.params;

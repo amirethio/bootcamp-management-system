@@ -7,10 +7,10 @@ import {
   deleteHelper,
   getAllHelpers,
   updateHelper,
-} from "../controllers/instructor.controller.js";
-import protect from "../middlewares/auth.js";
-import { requirePermission } from "../middlewares/requirePermission.js";
-import { checkLead } from "../middlewares/checkLead.js";
+} from "../controllers/instructor.controller";
+import protect from "../middlewares/auth";
+import { requirePermission } from "../middlewares/requirePermission";
+import { checkLead } from "../middlewares/checkLead";
 
 /**
  * @swagger

@@ -7,7 +7,7 @@ import {
   getTaskCompletion,
   getAttendanceTrend,
   getStudentPerformance,
-} from "../controllers/anaytics.controller.js";
+} from "../controllers/anaytics.controller";
 
 router.get("/overview" , getOverview);
 router.get("/attendance", getAttendanceTrend);

@@ -1,6 +1,6 @@
 import express from "express";
-import { getFeedbackAwaitingSessions, getOwnFeedbackSubmissions, submitSessionFeedback, updateSessionFeedback } from "../controllers/studentFeedback.controller.js";
-import protect from "../middlewares/auth.js";
+import { getFeedbackAwaitingSessions, getOwnFeedbackSubmissions, submitSessionFeedback, updateSessionFeedback } from "../controllers/studentFeedback.controller";
+import protect from "../middlewares/auth";
 
 const router = express.Router();
 

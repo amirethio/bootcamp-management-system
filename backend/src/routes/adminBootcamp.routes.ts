@@ -8,9 +8,9 @@ import {
   updateBootcamp,
   softDeleteBootcamp,
   reactivateBootcamp,
-} from "../controllers/adminBootcamp.controller.js";
-import protect from "../middlewares/auth.js";
-import { restrictTo } from "../middlewares/checkRole.js";
+} from "../controllers/adminBootcamp.controller";
+import protect from "../middlewares/auth";
+import { restrictTo } from "../middlewares/checkRole";
 
 /**
  * @swagger

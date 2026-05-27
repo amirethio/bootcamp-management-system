@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 // requirePermission.js
 import mongoose from "mongoose";
-import BootcampModel from "../models/Bootcamp.model.js";
-import BootcampHelperModel from "../models/BootcampHelper.model.js";
-import EnrollmentModel from "../models/Enrollment.model.js";
+import BootcampModel from "../models/Bootcamp.model";
+import BootcampHelperModel from "../models/BootcampHelper.model";
+import EnrollmentModel from "../models/Enrollment.model";
 
 export const requirePermission = (options = {}, student = false) => {
   // Support both: requirePermission("edit_progress") 

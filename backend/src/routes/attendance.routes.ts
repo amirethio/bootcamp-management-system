@@ -18,9 +18,9 @@ import {
   finalizeAttendance,
   removeAttendance,
   getMyPermissionRequests,
-} from "../controllers/attendance.controller.js";
-import protect from "../middlewares/auth.js";
-import { attendanceManagerOnly } from "../middlewares/attendanceManagerOnly.js";
+} from "../controllers/attendance.controller";
+import protect from "../middlewares/auth";
+import { attendanceManagerOnly } from "../middlewares/attendanceManagerOnly";
 
 const router = express.Router();
 

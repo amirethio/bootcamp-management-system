@@ -6,11 +6,11 @@ import {
     deleteResource,
     getResourceById,
     updateResourceMetaData,
-} from "../controllers/resource.controller.js";
-import upload from "../utils/multer.config.js";
-import protect from "../middlewares/auth.js";
-import { checkInstructor } from "../middlewares/checkInstructor.js";
-import { restrictTo } from "../middlewares/checkRole.js";
+} from "../controllers/resource.controller";
+import upload from "../utils/multer.config";
+import protect from "../middlewares/auth";
+import { checkInstructor } from "../middlewares/checkInstructor";
+import { restrictTo } from "../middlewares/checkRole";
 
 const router = express.Router({ mergeParams: true });
 

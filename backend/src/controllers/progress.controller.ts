@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import z from "zod";
-import GroupModel from "../models/Group.model.js";
-import GroupMemberModel from "../models/groupMember.model.js";
-import GroupProgressModel from "../models/GroupProgress.model.js";
+import GroupModel from "../models/Group.model";
+import GroupMemberModel from "../models/groupMember.model";
+import GroupProgressModel from "../models/GroupProgress.model";
 
 const createProgressSchema = z.object({
   title: z.string().min(1, "Title is required"),

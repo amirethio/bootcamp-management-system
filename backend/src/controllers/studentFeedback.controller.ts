@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
-import SessionModel from "../models/Session.model.js";
-import FeedbackModel from "../models/Feedback.model.js";
-import AttendanceModel from "../models/Attendance.model.js";
+import SessionModel from "../models/Session.model";
+import FeedbackModel from "../models/Feedback.model";
+import AttendanceModel from "../models/Attendance.model";
 import z from "zod";
 
 export const getFeedbackAwaitingSessions = async (req: Request, res: Response) => {

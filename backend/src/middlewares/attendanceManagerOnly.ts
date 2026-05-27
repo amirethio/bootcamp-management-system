@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
-import BootcampModel from "../models/Bootcamp.model.js";
-import BootcampHelperModel from "../models/BootcampHelper.model.js";
-import SessionModel from "../models/Session.model.js";
-import AttendancePermissionRequestModel from "../models/AttendancePermissionRequest.model.js";
+import BootcampModel from "../models/Bootcamp.model";
+import BootcampHelperModel from "../models/BootcampHelper.model";
+import SessionModel from "../models/Session.model";
+import AttendancePermissionRequestModel from "../models/AttendancePermissionRequest.model";
 
 async function resolveBootcampId(req) {
   if (

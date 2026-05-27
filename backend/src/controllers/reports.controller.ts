@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
-import Bootcamp from "../models/Bootcamp.model.js";
-import User from "../models/User.model.js";
-import Division from "../models/Division.model.js";
-import Session from "../models/Session.model.js";
-import Enrollment from "../models/Enrollment.model.js";
+import Bootcamp from "../models/Bootcamp.model";
+import User from "../models/User.model";
+import Division from "../models/Division.model";
+import Session from "../models/Session.model";
+import Enrollment from "../models/Enrollment.model";
 
 
 export const getSystemOverview = async (req: Request, res: Response, next: NextFunction) => {

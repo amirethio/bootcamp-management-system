@@ -1,7 +1,7 @@
 import express from "express"
-import protect from "../middlewares/auth.js";
-import { requirePermission } from "../middlewares/requirePermission.js";
-import { getStudentSubmission, gradeSubmission, pendingSubmissions, returnForReSubmission } from "../controllers/grading.controller.js";
+import protect from "../middlewares/auth";
+import { requirePermission } from "../middlewares/requirePermission";
+import { getStudentSubmission, gradeSubmission, pendingSubmissions, returnForReSubmission } from "../controllers/grading.controller";
 
 
 /**

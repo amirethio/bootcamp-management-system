@@ -2,10 +2,10 @@ import { z } from "zod";
 import mongoose from "mongoose";
 import express, {Request , Response , NextFunction}from "express";
 import { ZodError } from "zod";
-import Bootcamp from "../models/Bootcamp.model.js";
-import User from "../models/User.model.js";
-import Division from "../models/Division.model.js";
-import transporter from "../utils/mailer.js";
+import Bootcamp from "../models/Bootcamp.model";
+import User from "../models/User.model";
+import Division from "../models/Division.model";
+import transporter from "../utils/mailer";
 
 const createBootcampSchema = z.object({
   name: z.string().min(2),
@@ -241,8 +241,8 @@ export const getAllBootcamps = async (req: Request, res: Response, next: NextFun
       .lean();
 
     // Import models
-    const Enrollment = (await import("../models/Enrollment.model.js")).default;
-    const SessionModel = (await import("../models/Session.model.js")).default;
+    const Enrollment = (await import("../models/Enrollment.model")).default;
+    const SessionModel = (await import("../models/Session.model")).default;
 
     // Add counts for each bootcamp and transform data structure
     const bootcampsWithCounts = await Promise.all(
@@ -299,8 +299,8 @@ export const getBootcampById = async (req: Request, res: Response, next: NextFun
     }
 
     // Import models
-    const Enrollment = (await import("../models/Enrollment.model.js")).default;
-    const SessionModel = (await import("../models/Session.model.js")).default;
+    const Enrollment = (await import("../models/Enrollment.model")).default;
+    const SessionModel = (await import("../models/Session.model")).default;
 
     // Get enrollment count and enrolled students
     const enrollments = await Enrollment.find({

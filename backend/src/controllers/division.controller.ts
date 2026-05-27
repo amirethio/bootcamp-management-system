@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
-import Division from "../models/Division.model.js";
-import { sendError, sendResponse } from "../utils/response.js";
+import Division from "../models/Division.model";
+import { sendError, sendResponse } from "../utils/response";
 import {
   createDivisionSchema,
   updateDivisionSchema,
-} from "../validators/division.validation.js";
+} from "../validators/division.validation";
 import { ZodError } from "zod";
 import { Request, Response, NextFunction } from "express";
 
@@ -16,7 +16,7 @@ import {
   deleteDivision,
   reactivateDivision,
   getDivisionById,
-} from "../services/division.service.js";
+} from "../services/division.service";
 
 // create a new division
 

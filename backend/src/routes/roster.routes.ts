@@ -8,10 +8,10 @@ import {
   updateStudentStatus,
   getStudentAttendance,
   getStudetSubmission,
-} from "../controllers/roster.controller.js";
-import { requirePermission } from "../middlewares/requirePermission.js";
-import protect from "../middlewares/auth.js";
-import { checkLead } from "../middlewares/checkLead.js";
+} from "../controllers/roster.controller";
+import { requirePermission } from "../middlewares/requirePermission";
+import protect from "../middlewares/auth";
+import { checkLead } from "../middlewares/checkLead";
 const router = express.Router({ mergeParams: true });
 
 /**

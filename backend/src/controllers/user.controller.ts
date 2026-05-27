@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
-import User from "../models/User.model.js";
-import Division from "../models/Division.model.js";
-import Bootcamp from "../models/Bootcamp.model.js";
-import Enrollment from "../models/Enrollment.model.js";
-import { sendError, sendResponse } from "../utils/response.js";
+import User from "../models/User.model";
+import Division from "../models/Division.model";
+import Bootcamp from "../models/Bootcamp.model";
+import Enrollment from "../models/Enrollment.model";
+import { sendError, sendResponse } from "../utils/response";
 import z from "zod";
-import transporter from "../utils/mailer.js";
+import transporter from "../utils/mailer";
 import crypto from "crypto";
 
 const ROLES = ["Admin", "Instructor", "Student"];

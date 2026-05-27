@@ -5,9 +5,9 @@ import {
   getAllWeekProgress,
   updateProgressDetail,
   getMissingGroup,
-} from "../controllers/progress.controller.js";
-import protect from "../middlewares/auth.js";
-import { requirePermission } from "../middlewares/requirePermission.js";
+} from "../controllers/progress.controller";
+import protect from "../middlewares/auth";
+import { requirePermission } from "../middlewares/requirePermission";
 import { tr } from "zod/v4/locales";
 
 const router = express.Router({ mergeParams: true });

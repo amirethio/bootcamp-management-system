@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
-import Resource from "../models/Resource.model.js";
+import Resource from "../models/Resource.model";
 import z from "zod";
-import BootcampModel from "../models/Bootcamp.model.js";
+import BootcampModel from "../models/Bootcamp.model";
 import path, { parse } from "path";
 
 const createResourceSchema = z.object({

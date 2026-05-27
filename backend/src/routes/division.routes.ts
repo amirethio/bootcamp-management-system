@@ -7,9 +7,9 @@ import {
   getDivisionDetail,
   deleteDivisionHandler,
   reactivateDivisionHandler,
-} from "../controllers/division.controller.js";
-import { restrictTo } from "../middlewares/checkRole.js";
-import protect from "../middlewares/auth.js";
+} from "../controllers/division.controller";
+import { restrictTo } from "../middlewares/checkRole";
+import protect from "../middlewares/auth";
 
 /**
  * @swagger

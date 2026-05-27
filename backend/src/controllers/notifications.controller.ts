@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import z from "zod";
-import NotificationsModel from "../models/Notifications.model.js"
-import UserModel from "../models/User.model.js";
+import NotificationsModel from "../models/Notifications.model"
+import UserModel from "../models/User.model";
 
 const paginationSchema = z.object({
     page: z.number().int().positive().default(1),

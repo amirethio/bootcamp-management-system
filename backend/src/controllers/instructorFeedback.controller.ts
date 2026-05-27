@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import z from "zod"
-import SessionModel from "../models/Session.model.js";
-import FeedbackModel from "../models/Feedback.model.js";
-import BootcampModel from "../models/Bootcamp.model.js";
-import BootcampHelper from "../models/BootcampHelper.model.js";
-import AttendanceModel from "../models/Attendance.model.js";
-import UserModel from "../models/User.model.js";
-import { sendNotification } from "../utils/sendNotification.js";
+import SessionModel from "../models/Session.model";
+import FeedbackModel from "../models/Feedback.model";
+import BootcampModel from "../models/Bootcamp.model";
+import BootcampHelper from "../models/BootcampHelper.model";
+import AttendanceModel from "../models/Attendance.model";
+import UserModel from "../models/User.model";
+import { sendNotification } from "../utils/sendNotification";
 
 
 // Instructor requests feedback from students for a session

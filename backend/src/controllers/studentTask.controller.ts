@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import z from "zod"
-import BootcampModel from "../models/Bootcamp.model.js"
-import EnrollmentModel from "../models/Enrollment.model.js"
-import TaskModel from "../models/Task.model.js"
-import SubmissionModel from "../models/Submission.model.js"
+import BootcampModel from "../models/Bootcamp.model"
+import EnrollmentModel from "../models/Enrollment.model"
+import TaskModel from "../models/Task.model"
+import SubmissionModel from "../models/Submission.model"
 
 export const getAssignedTasks = async (req: Request, res: Response) => {
     try {

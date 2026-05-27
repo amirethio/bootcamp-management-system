@@ -9,11 +9,11 @@ import {
   getGroupDetails,
   updateGroup,
   getAvailableStudents,
-} from "../controllers/groups.controller.js";
-import protect from "../middlewares/auth.js";
-import { requirePermission } from "../middlewares/requirePermission.js";
-import { checkLead } from "../middlewares/checkLead.js";
-import { checkStudent } from "../middlewares/checkStudents.js";
+} from "../controllers/groups.controller";
+import protect from "../middlewares/auth";
+import { requirePermission } from "../middlewares/requirePermission";
+import { checkLead } from "../middlewares/checkLead";
+import { checkStudent } from "../middlewares/checkStudents";
 
 const router = express.Router({mergeParams:true});
 

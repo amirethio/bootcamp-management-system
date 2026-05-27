@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import z from "zod"
-import TaskModel from "../models/Task.model.js"
-import BootcampModel from "../models/Bootcamp.model.js"
+import TaskModel from "../models/Task.model"
+import BootcampModel from "../models/Bootcamp.model"
 import { parse } from "dotenv"
-import SubmissionModel from "../models/Submission.model.js"
+import SubmissionModel from "../models/Submission.model"
 
 const createTaskSchema = z.object({
     title: z.string().min(1, "Title is required"),

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import z from "zod";
-import SubmissionModel from "../models/Submission.model.js";
+import SubmissionModel from "../models/Submission.model";
 
 const updateSubmissionSchema = z.object({
     githubLink: z.string().url("Invalid GitHub URL").optional(),

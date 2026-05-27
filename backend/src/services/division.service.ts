@@ -1,9 +1,9 @@
 
 import mongoose from "mongoose";
-import Division from "../models/Division.model.js";
-import Bootcamp from "../models/Bootcamp.model.js";
-import User from "../models/User.model.js";
-import UserModel from "../models/User.model.js";
+import Division from "../models/Division.model";
+import Bootcamp from "../models/Bootcamp.model";
+import User from "../models/User.model";
+import UserModel from "../models/User.model";
 
 // create a new division
 export async function createDivision(payload) {

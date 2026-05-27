@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import BootcampModel from "../models/Bootcamp.model.js";
-import EnrollmentModel from "../models/Enrollment.model.js";
+import BootcampModel from "../models/Bootcamp.model";
+import EnrollmentModel from "../models/Enrollment.model";
 
 export const checkStudent = async (req: Request, res: Response, next: NextFunction) => {
   const userId = req.user.id;

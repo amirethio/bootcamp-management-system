@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from "express";
 import z from "zod"
-import SubmissionModel from "../models/Submission.model.js"
-import TaskModel from "../models/Task.model.js"
-import { sendNotification } from "../utils/sendNotification.js";
-import UserModel from "../models/User.model.js";
-import BootcampModel from "../models/Bootcamp.model.js";
+import SubmissionModel from "../models/Submission.model"
+import TaskModel from "../models/Task.model"
+import { sendNotification } from "../utils/sendNotification";
+import UserModel from "../models/User.model";
+import BootcampModel from "../models/Bootcamp.model";
 
 export const pendingSubmissions = async (req: Request, res: Response) => {
     try {

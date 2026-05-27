@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import { z } from "zod";
-import userModel from "../models/User.model.js";
-import GroupModel from "../models/Group.model.js";
-import GroupMemberModel from "../models/groupMember.model.js";
-import UserModel from "../models/User.model.js";
+import userModel from "../models/User.model";
+import GroupModel from "../models/Group.model";
+import GroupMemberModel from "../models/groupMember.model";
+import UserModel from "../models/User.model";
 import { error } from "node:console";
-import BootcampModel from "../models/Bootcamp.model.js";
-import EnrollmentModel from "../models/Enrollment.model.js";
+import BootcampModel from "../models/Bootcamp.model";
+import EnrollmentModel from "../models/Enrollment.model";
 const createGroupSchema = z.object({
   name: z.string().min(2, "group name is required").trim(),
   description: z.string().optional(),

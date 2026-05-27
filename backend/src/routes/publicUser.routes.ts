@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { listUsers, createUserByInstructor } from "../controllers/user.controller.js";
-import protect from "../middlewares/auth.js";
+import { listUsers, createUserByInstructor } from "../controllers/user.controller";
+import protect from "../middlewares/auth";
 
 /**
  * Public user routes - accessible to all authenticated users

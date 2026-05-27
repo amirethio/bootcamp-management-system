@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import { swaggerUi, swaggerSpecs } from "./swagger";
 import authRoutes from "./routes/auth.routes";
 import connectDB from "./db/db";
-import userRoutes from "./routes/user.routes.js";
+import userRoutes from "./routes/user.routes";
 import resourceRoutes from "./routes/resource.routes";
 import divisionRoutes from "./routes/division.routes";
 import sessionRoutes from "./routes/session.routes";

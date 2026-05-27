@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from "express";
-import bootcamp from "./../models/Bootcamp.model.js";
-import UserModel from "../models/User.model.js";
+import bootcamp from "./../models/Bootcamp.model";
+import UserModel from "../models/User.model";
 import z from "zod";
-import BootcampHelper from "../models/BootcampHelper.model.js";
-import bootcampSchema from "../models/Bootcamp.model.js";
-import transporter from "../utils/mailer.js";
+import BootcampHelper from "../models/BootcampHelper.model";
+import bootcampSchema from "../models/Bootcamp.model";
+import transporter from "../utils/mailer";
 
 const addUserSchema = z.object({
   user: z.string().min(1),

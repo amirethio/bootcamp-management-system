@@ -7,9 +7,9 @@ import {
     listUsers,
     updateStatus,
     updateUser,
-} from "../controllers/user.controller.js";
-import protect from "../middlewares/auth.js";
-import { restrictTo } from "../middlewares/checkRole.js";
+} from "../controllers/user.controller";
+import protect from "../middlewares/auth";
+import { restrictTo } from "../middlewares/checkRole";
 
 
 /**

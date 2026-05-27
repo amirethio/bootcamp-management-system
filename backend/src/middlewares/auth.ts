@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
-import User from "../models/User.model.js";
+import User from "../models/User.model";
 import { Request, Response, NextFunction } from "express";
-import { sendError } from "../utils/response.js";
+import { sendError } from "../utils/response";
 
 import dotenv from "dotenv";
 dotenv.config();

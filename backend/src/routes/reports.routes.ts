@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { getSystemOverview } from "../controllers/reports.controller.js";
-import protect from "../middlewares/auth.js";
-import { restrictTo } from "../middlewares/checkRole.js";
+import { getSystemOverview } from "../controllers/reports.controller";
+import protect from "../middlewares/auth";
+import { restrictTo } from "../middlewares/checkRole";
 
 /**
  * @swagger

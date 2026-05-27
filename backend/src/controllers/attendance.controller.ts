@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from "express";
-import SessionModel from "../models/Session.model.js";
-import AttendanceModel from "../models/Attendance.model.js";
-import BootcampModel from "../models/Bootcamp.model.js";
-import AttendanceQRModel from "../models/AttendanceQR.model.js";
-import AttendancePermissionRequestModel from "../models/AttendancePermissionRequest.model.js";
-import EnrollmentModel from "../models/Enrollment.model.js";
+import SessionModel from "../models/Session.model";
+import AttendanceModel from "../models/Attendance.model";
+import BootcampModel from "../models/Bootcamp.model";
+import AttendanceQRModel from "../models/AttendanceQR.model";
+import AttendancePermissionRequestModel from "../models/AttendancePermissionRequest.model";
+import EnrollmentModel from "../models/Enrollment.model";
 
 import z from "zod";
 import ExcelJS from "exceljs";

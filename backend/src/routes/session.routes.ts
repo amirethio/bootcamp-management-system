@@ -8,10 +8,10 @@ import {
   cancelSession,
   startSession,
   endSession,
-} from "../controllers/session.controller.js";
-import protect from "../middlewares/auth.js";
-import { checkLead } from "../middlewares/checkLead.js";
-import { requirePermission } from "../middlewares/requirePermission.js";
+} from "../controllers/session.controller";
+import protect from "../middlewares/auth";
+import { checkLead } from "../middlewares/checkLead";
+import { requirePermission } from "../middlewares/requirePermission";
 
 const router = express.Router({ mergeParams: true });
 

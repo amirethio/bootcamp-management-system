@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import mongoose from "mongoose";
-import SessionModel from "../models/Session.model.js";
-import BootcampModel from "../models/Bootcamp.model.js";
-import UserModel from "../models/User.model.js";
-import EnrollmentModel from "../models/Enrollment.model.js";
-import AttendanceModel from "../models/Attendance.model.js";
-import AttendancePermissionRequestModel from "../models/AttendancePermissionRequest.model.js";
-import { sendNotification } from "../utils/sendNotification.js";
+import SessionModel from "../models/Session.model";
+import BootcampModel from "../models/Bootcamp.model";
+import UserModel from "../models/User.model";
+import EnrollmentModel from "../models/Enrollment.model";
+import AttendanceModel from "../models/Attendance.model";
+import AttendancePermissionRequestModel from "../models/AttendancePermissionRequest.model";
+import { sendNotification } from "../utils/sendNotification";
 
 // --- ZOD SCHEMAS ---
 

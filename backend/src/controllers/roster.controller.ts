@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from "express";
 
-import EnrollmentModel from "../models/Enrollment.model.js";
+import EnrollmentModel from "../models/Enrollment.model";
 import z from "zod";
-import { sendNotification } from "../utils/sendNotification.js";
-import UserModel from "../models/User.model.js";
-import BootcampModel from "../models/Bootcamp.model.js";
+import { sendNotification } from "../utils/sendNotification";
+import UserModel from "../models/User.model";
+import BootcampModel from "../models/Bootcamp.model";
 
 const addStudentSchema = z.object({
   student: z.string().min(1, "Student ID is required"),
