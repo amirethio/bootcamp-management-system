@@ -5,7 +5,9 @@ import {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
+  verifyAccessToken,
 } from "../utils/jwtHelper.js";
+
 import jwt from "jsonwebtoken";
 import transporter from "../utils/mailer.js";
 
@@ -70,6 +72,7 @@ export const refreshToken = async (req: Request, res: Response) => {
 
   try {
     const decoded = verifyRefreshToken(refreshToken);
+
     const user = await UserModel.findById(decoded.id);
     if (!user || user.refreshToken !== refreshToken)
       return res.status(401).json({ message: "Invalid refresh token" });
@@ -96,7 +99,7 @@ export const resetRequest = async (req: Request, res: Response) => {
 
     const resetToken = jwt.sign(
       { id: user._id },
-      process.env.ACCESS_TOKEN_SECRET,
+      process.env.ACCESS_TOKEN_SECRET as string,
       { expiresIn: "1hr" },
     );
 
@@ -130,7 +133,7 @@ export const resetConfirm = async (req: Request, res: Response) => {
       .json({ message: "Token and new password are required" });
 
   try {
-    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    const decoded = verifyAccessToken(token);
     const user = await UserModel.findById(decoded.id).select("+password");
     if (!user) return res.status(404).json({ message: "User not found" });
 
@@ -141,12 +144,10 @@ export const resetConfirm = async (req: Request, res: Response) => {
 
     return res.status(200).json({ message: "Password reset successful" });
   } catch (error) {
-    res
-      .status(400)
-      .json({
-        error: "Invalid or expired token",
-        message: "Link has expired or is invalid",
-      });
+    res.status(400).json({
+      error: "Invalid or expired token",
+      message: "Link has expired or is invalid",
+    });
   }
 };
 
