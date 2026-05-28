@@ -34,7 +34,7 @@ export async function createDivisionHandler(
       data: created,
       message: "Division created successfully.",
     });
-  } catch (err) {
+  } catch (err: any) {
     if (err?.code === 11000) {
       return sendError(res, {
         status: 409,
@@ -90,7 +90,7 @@ export async function updateDivisionHandler(
   next: NextFunction,
 ) {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     if (!mongoose.isValidObjectId(id)) {
       return sendError(res, {
         status: 400,
@@ -116,7 +116,7 @@ export async function updateDivisionHandler(
       data: updated,
       message: "Division updated successfully.",
     });
-  } catch (err) {
+  } catch (err: any) {
     if (err?.code === 11000) {
       return sendError(res, {
         status: 409,
@@ -145,7 +145,7 @@ export async function getDivisionStatisticsHandler(
   next: NextFunction,
 ) {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     if (!mongoose.isValidObjectId(id)) {
       return sendError(res, {
         status: 400,
@@ -181,7 +181,7 @@ export async function getDivisionDetail(
   next: NextFunction,
 ) {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     // validate id format
     if (!mongoose.isValidObjectId(id)) {
@@ -221,7 +221,7 @@ export async function deleteDivisionHandler(
   next: NextFunction,
 ) {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     if (!mongoose.isValidObjectId(id)) {
       return sendError(res, {
@@ -259,7 +259,7 @@ export async function reactivateDivisionHandler(
   next: NextFunction,
 ) {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     if (!mongoose.isValidObjectId(id)) {
       return sendError(res, {

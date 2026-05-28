@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import mongoose from "mongoose";
 
 import EnrollmentModel from "../models/Enrollment.model";
 import z from "zod";
@@ -19,7 +20,7 @@ const updateStatusSchema = z.object({
 });
 
 export const addSingleStudent = async (req: Request, res: Response) => {
-  const bootcampId = req.params.bootcampId;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const { student } = addStudentSchema.parse(req.body);
@@ -88,7 +89,7 @@ export const addSingleStudent = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         success: false,
-        message: error.errors,
+        message: error.issues,
       });
     }
     return res.status(500).json({
@@ -99,7 +100,7 @@ export const addSingleStudent = async (req: Request, res: Response) => {
 };
 
 export const addStudentsInBulk = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const { students } = bulkSchema.parse(req.body);
@@ -114,8 +115,8 @@ export const addStudentsInBulk = async (req: Request, res: Response) => {
     const ops = students.map((studentId) => ({
       updateOne: {
         filter: {
-          bootcamp: bootcampId,
-          student: studentId,
+          bootcamp: new mongoose.Types.ObjectId(bootcampId),
+          student: new mongoose.Types.ObjectId(studentId),
         },
         update: {
           $set: {
@@ -123,14 +124,14 @@ export const addStudentsInBulk = async (req: Request, res: Response) => {
             leftAt: null,
           },
           $setOnInsert: {
-            bootcamp: bootcampId,
-            student: studentId,
+            bootcamp: new mongoose.Types.ObjectId(bootcampId),
+            student: new mongoose.Types.ObjectId(studentId),
             joinedAt: new Date(),
           },
         },
         upsert: true, //create if missing
       },
-    }));
+    })) as any[];
 
     const result = await EnrollmentModel.bulkWrite(ops, {
       ordered: false,
@@ -165,7 +166,7 @@ export const addStudentsInBulk = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         success: false,
-        message: error.errors,
+        message: error.issues,
       });
     }
     return res.status(500).json({
@@ -176,7 +177,7 @@ export const addStudentsInBulk = async (req: Request, res: Response) => {
 };
 
 export const listAllStudents = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const students = await EnrollmentModel.find({
@@ -202,7 +203,8 @@ export const listAllStudents = async (req: Request, res: Response) => {
 };
 
 export const getSingleStudent = async (req: Request, res: Response) => {
-  const { bootcampId, studentId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const studentId = Array.isArray(req.params.studentId) ? req.params.studentId[0] : req.params.studentId;
 
   try {
     const enrollment = await EnrollmentModel.findOne({
@@ -232,7 +234,8 @@ export const getSingleStudent = async (req: Request, res: Response) => {
 };
 
 export const permanentlyRemoveStudent = async (req: Request, res: Response) => {
-  const { bootcampId, studentId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const studentId = Array.isArray(req.params.studentId) ? req.params.studentId[0] : req.params.studentId;
 
   try {
     const deleted = await EnrollmentModel.findOneAndDelete({
@@ -276,7 +279,8 @@ export const permanentlyRemoveStudent = async (req: Request, res: Response) => {
 };
 
 export const updateStudentStatus = async (req: Request, res: Response) => {
-  const { bootcampId, studentId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const studentId = Array.isArray(req.params.studentId) ? req.params.studentId[0] : req.params.studentId;
 
   try {
     const { status } = updateStatusSchema.parse(req.body);
@@ -326,7 +330,7 @@ export const updateStudentStatus = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         success: false,
-        message: error.errors,
+        message: error.issues,
       });
     }
 
@@ -340,13 +344,15 @@ export const updateStudentStatus = async (req: Request, res: Response) => {
 };
 
 export const getStudentAttendance = async (req: Request, res: Response) => {
-  const { bootcampId, studentId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const studentId = Array.isArray(req.params.studentId) ? req.params.studentId[0] : req.params.studentId;
   try {
   } catch (error) {}
 };
 
 export const getStudetSubmission = async (req: Request, res: Response) => {
-  const { bootcampId, studentId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const studentId = Array.isArray(req.params.studentId) ? req.params.studentId[0] : req.params.studentId;
 
   try {
   } catch (error) {}

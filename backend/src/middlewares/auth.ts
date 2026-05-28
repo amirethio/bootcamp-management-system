@@ -7,7 +7,7 @@ import { sendError } from "../utils/response";
 import dotenv from "dotenv";
 dotenv.config();
 
-const JWT_SECRET = process.env.ACCESS_TOKEN_SECRET;
+const JWT_SECRET = process.env.ACCESS_TOKEN_SECRET as string || "your_jwt_secret_key";
 
 /**
  * Auth middleware:

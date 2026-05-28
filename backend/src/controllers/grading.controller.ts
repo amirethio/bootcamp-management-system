@@ -8,7 +8,7 @@ import BootcampModel from "../models/Bootcamp.model";
 
 export const pendingSubmissions = async (req: Request, res: Response) => {
     try {
-        const { bootcampId } = req.params;
+        const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
         // Get all tasks for this bootcamp
         const tasks = await TaskModel.find({ bootcamp: bootcampId }).select("_id");
@@ -41,7 +41,7 @@ const getStudentSubmissionSchema = z.object({
 export const getStudentSubmission = async (req: Request, res: Response) => {
     const parseResult = getStudentSubmissionSchema.safeParse(req.params)
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
         return res.status(400).json({
             error: "Validation Error",
             message: errors
@@ -80,13 +80,13 @@ const gradeSchema = z.object({
 })
 export const gradeSubmission = async (req: Request, res: Response) => {
     const parseResult = gradeSchema.safeParse({
-        submissionId: req.params.submissionId,
+        submissionId: Array.isArray(req.params.submissionId) ? req.params.submissionId[0] : req.params.submissionId,
         score: req.body.score,
         instructorFeedback: req.body.instructorFeedback
     })
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
-        res.status(400).json({
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
+        return res.status(400).json({
             error: "Validation Error",
             message: errors
         })
@@ -111,7 +111,7 @@ export const gradeSubmission = async (req: Request, res: Response) => {
 
         // Notify student
         const student = submission.student;
-        const task = submission.task;
+        const task = submission.task as any;
         let bootcampName = "";
         if (task && task.bootcamp) {
             const bootcamp = await BootcampModel.findById(task.bootcamp).lean();
@@ -143,11 +143,11 @@ const returnSubmissionSchema = z.object({
 export const returnForReSubmission = async (req: Request, res: Response) => {
     const parseResult = returnSubmissionSchema.safeParse({
         instructorFeedback: req.body.instructorFeedback,
-        submissionId: req.params.submissionId
+        submissionId: Array.isArray(req.params.submissionId) ? req.params.submissionId[0] : req.params.submissionId
     })
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
-        res.status(400).json({
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
+        return res.status(400).json({
             error: "Validation Error",
             message: errors
         })

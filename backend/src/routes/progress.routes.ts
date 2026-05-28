@@ -24,12 +24,12 @@ router.get(
 );
 
 // listb/all weekly submission|using bootcamp
-router.get("/groups",requirePermission, getAllWeekProgress);
+router.get("/groups", requirePermission({ student: true }), getAllWeekProgress);
 
 // update progress detail
 router.put("/:groupId/:progressId", updateProgressDetail);
 
 // list missing groups
-router.get("/:weekNumber/missing",requirePermission, getMissingGroup);
+router.get("/:weekNumber/missing", requirePermission({ student: true }), getMissingGroup);
 
 export default router;

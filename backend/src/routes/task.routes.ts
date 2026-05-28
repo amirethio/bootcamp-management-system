@@ -1,7 +1,7 @@
 import express from 'express'
-import { createTask, deleteTask, getAllSubmissionForTask, getAllTasks, getSubmissionStats, getTaskById, updateTask } from '../controllers/task.controller.js'
-import protect from '../middlewares/auth.js'
-import { requirePermission } from '../middlewares/requirePermission.js'
+import { createTask, deleteTask, getAllSubmissionForTask, getAllTasks, getSubmissionStats, getTaskById, updateTask } from '../controllers/task.controller'
+import protect from '../middlewares/auth'
+import { requirePermission } from '../middlewares/requirePermission'
 
 const router = express.Router({ mergeParams: true })
 

@@ -17,7 +17,7 @@ const requestFeedbackSchema = z.object({
 export const requestSessionFeedback = async (req: Request, res: Response) => {
   const parseResult = requestFeedbackSchema.safeParse(req.params);
   if (!parseResult.success) {
-    const errors = parseResult.error.errors.map(e => e.message).join(", ");
+    const errors = parseResult.error.issues.map(e => e.message).join(", ");
     return res.status(400).json({
       error: "Validation Error",
       message: errors,
@@ -72,7 +72,7 @@ export const requestSessionFeedback = async (req: Request, res: Response) => {
 // Get all feedback for a session (instructor only)
 export const getSessionFeedback = async (req: Request, res: Response) => {
   try {
-    const { sessionId } = req.params;
+    const sessionId = Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId;
     const userId = req.user.id;
 
     // Get session and populate bootcamp
@@ -87,7 +87,7 @@ export const getSessionFeedback = async (req: Request, res: Response) => {
 
     // Check if user is lead instructor
     const bootcamp = await BootcampModel.findById(session.bootcamp);
-    const isLeadInstructor = bootcamp.leadInstructor.toString() === userId;
+    const isLeadInstructor = bootcamp?.leadInstructor?.toString() === userId;
 
     // Check if user is helper with analytics permission
     let isAuthorizedHelper = false;
@@ -96,7 +96,7 @@ export const getSessionFeedback = async (req: Request, res: Response) => {
         bootcamp: session.bootcamp,
         user: userId
       });
-      isAuthorizedHelper = helper && helper.permissions?.analytics === true;
+      isAuthorizedHelper = helper?.permissions?.analytics === true;
     }
 
     if (!isLeadInstructor && !isAuthorizedHelper) {
@@ -151,7 +151,7 @@ const getFeedbackPerBootcampSchema = z.object({
 export const getFeedbackPerBootcamp = async (req: Request, res: Response) => {
     const parseResult = getFeedbackPerBootcampSchema.safeParse(req.params);
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
         return res.status(400).json({ 
             error: "Validation Error",
             message: errors
@@ -160,12 +160,13 @@ export const getFeedbackPerBootcamp = async (req: Request, res: Response) => {
 
     try {
         const { bootcampId } = parseResult.data
-        const sessions = await SessionModel.find({ bootcamp: bootcampId })
+        const sessions = await SessionModel.find({ bootcamp: bootcampId }).select("_id")
         if(sessions.length === 0) return res.status(200).json({ 
             message: "No sessions were found"
         })
 
-        const feedbacks = await FeedbackModel.find({ session: { $in: sessions } })
+        const sessionIds = sessions.map((session) => session._id)
+        const feedbacks = await FeedbackModel.find({ session: { $in: sessionIds } })
         if(feedbacks.length === 0) return res.status(200).json({ 
         message: "No feedbacks were found",
         feedbacks: []
@@ -189,7 +190,7 @@ const getFeedbackPerSessionSchema = z.object({
 export const getFeedbackPerSession = async (req: Request, res: Response) => {
     const parseResult = getFeedbackPerSessionSchema.safeParse(req.params);
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
         return res.status(400).json({
             error: "Validation Error",
             message: errors
@@ -220,7 +221,7 @@ export const getFeedbackPerSession = async (req: Request, res: Response) => {
 export const instructorFeedbackStats = async (req: Request, res: Response) => {
     const parseResult = getFeedbackPerBootcampSchema.safeParse(req.params);
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
         return res.status(400).json({
             error: "Validation Error",
             message: errors
@@ -229,12 +230,13 @@ export const instructorFeedbackStats = async (req: Request, res: Response) => {
 
     try {
         const { bootcampId } = parseResult.data
-        const sessions = await SessionModel.find({ bootcamp: bootcampId })
+        const sessions = await SessionModel.find({ bootcamp: bootcampId }).select("_id")
         if(sessions.length === 0) return res.status(200).json({
             message: "No sessions were found"
         })
 
-        const feedbacks = await FeedbackModel.find({ session: { $in: sessions } })
+        const sessionIds = sessions.map((session) => session._id)
+        const feedbacks = await FeedbackModel.find({ session: { $in: sessionIds } })
         if(feedbacks.length === 0) return res.status(200).json({
             message: "No feedbacks were found",
             feedbacks: []

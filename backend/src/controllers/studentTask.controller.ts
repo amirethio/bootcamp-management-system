@@ -49,7 +49,7 @@ const getTaskDetailSchema = z.object({
 export const getTaskDetail = async (req: Request, res: Response) => {
     const parseResult = getTaskDetailSchema.safeParse(req.params)
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message)
+        const errors = parseResult.error.issues.map(e => e.message)
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
@@ -105,9 +105,9 @@ const submitTaskSchema = z.object({
 export const submitTask = async (req: Request, res: Response) => {
     const studentId = req.user.id;
 
-    const parseResult = submitTaskSchema.safeParse({ ...req.body, taskId: req.params.taskId });
+    const parseResult = submitTaskSchema.safeParse({ ...req.body, taskId: Array.isArray(req.params.taskId) ? req.params.taskId[0] : req.params.taskId });
     if (!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message);
+        const errors = parseResult.error.issues.map(e => e.message);
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
@@ -121,7 +121,7 @@ export const submitTask = async (req: Request, res: Response) => {
             message: "You have already submitted this task. Please update your existing submission if you want to make changes."
         })
 
-        const task = await TaskModel.findById(taskId).populate("bootcamp");
+        const task = await TaskModel.findById(taskId).populate("bootcamp") as any;
         if (!task) return res.status(404).json({ error: "Not Found", message: "Task not found" });
 
         const enrollment = await EnrollmentModel.findOne({
@@ -132,7 +132,7 @@ export const submitTask = async (req: Request, res: Response) => {
         if (!enrollment) return res.status(403).json({ error: "Forbidden", message: "You are not registered in this bootcamp" });
 
         const { submissionType } = task;
-        const fileUrl = req.file ? (req.file.path || req.file.url) : undefined;
+        const fileUrl = req.file ? ((req.file as any).path || (req.file as any).url) : undefined;
 
         if (submissionType === "File" && !fileUrl) {
             return res.status(400).json({ error: "Validation Error", message: "File is required for this task" });

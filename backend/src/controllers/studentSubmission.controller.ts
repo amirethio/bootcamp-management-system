@@ -10,14 +10,14 @@ export const updateSubmission = async (req: Request, res: Response) => {
     const studentId = req.user.id
 
     const parseResult = updateSubmissionSchema.safeParse({ 
-        submissionId: req.params.submissionId,
+        submissionId: Array.isArray(req.params.submissionId) ? req.params.submissionId[0] : req.params.submissionId,
         githubLink: req.body.githubLink
     });
 
     if (!parseResult.success) {
         return res.status(400).json({
             error: "Validation Error",
-            message: parseResult.error.errors.map(e => e.message).join(", ")
+            message: parseResult.error.issues.map(e => e.message).join(", ")
          });
     }
 
@@ -38,8 +38,9 @@ export const updateSubmission = async (req: Request, res: Response) => {
              });
         }
 
-        const fileUrl = req.file ? (req.file.path || req.file.secure_url) : undefined;
-        const { submissionType } = submission.task;
+        const fileUrl = req.file ? ((req.file as any).path || (req.file as any).secure_url) : undefined;
+        const task = submission.task as any;
+        const { submissionType } = task;
         
         const hasFile = fileUrl || submission.fileUrl;
         const hasLink = githubLink || submission.githubLink;
@@ -98,11 +99,11 @@ const getSubmissionGradeSchema = z.object({
 })
 export const getSubmissionGrade = async (req: Request, res: Response) => {
     const studentId = req.user.id
-    const parseResult = getSubmissionGradeSchema.safeParse({ submissionId: req.params.submissionId });
+    const parseResult = getSubmissionGradeSchema.safeParse({ submissionId: Array.isArray(req.params.submissionId) ? req.params.submissionId[0] : req.params.submissionId });
     if (!parseResult.success) {
         return res.status(400).json({
             error: "Validation Error",
-            message: parseResult.error.errors.map(e => e.message).join(", ")
+            message: parseResult.error.issues.map(e => e.message).join(", ")
          });
     }   
     try {

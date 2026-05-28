@@ -246,10 +246,10 @@ import { restrictTo } from "../middlewares/checkRole";
  */
 
 const router = Router();
-router.post("/", protect, restrictTo("Admin"), createUser);
-router.get("/", protect, restrictTo("Admin"), listUsers);
-router.get("/:id", protect, restrictTo("Admin"), getUserById);
-router.patch("/:id", protect, restrictTo("Admin"), updateUser);
-router.delete("/:id", protect, restrictTo("Admin"), deleteUser);
-router.patch("/:id/status", protect, restrictTo("Admin"), updateStatus)
+router.post("/", protect, restrictTo("admin"), createUser);
+router.get("/", protect, restrictTo("admin"), listUsers);
+router.get("/:id", protect, restrictTo("admin"), getUserById);
+router.patch("/:id", protect, restrictTo("admin"), updateUser);
+router.delete("/:id", protect, restrictTo("admin"), deleteUser);
+router.patch("/:id/status", protect, restrictTo("admin"), updateStatus)
 export default router;

@@ -10,8 +10,9 @@ import z from "zod";
 import transporter from "../utils/mailer";
 import crypto from "crypto";
 
-const ROLES = ["Admin", "Instructor", "Student"];
-const STATUSES = ["Active", "Suspended", "Graduated"];
+import { ROLES, STATUSES } from "../utils/constants";
+import type { Role, Status } from "../utils/constants";
+
 
 function generateRandomPassword(length = 12) {
   return crypto
@@ -22,38 +23,7 @@ function generateRandomPassword(length = 12) {
 }
 const BCRYPT_ROUNDS = 10;
 
-function permissionsForRole(role) {
-  switch (role) {
-    case "Admin":
-      return {
-        manageUsers: true,
-        manageDivisions: true,
-        manageGroups: true,
-        overrideSchedulesAndAttendance: true,
-        accessReportsAndAnalytics: true,
-      };
-    case "Instructor":
-      return {
-        createAndManageSessions: true,
-        markAttendance: true,
-        uploadResources: true,
-        createTasksAndReviewSubmissions: true,
-        viewFeedbackAggregated: true,
-      };
-    case "Student":
-      return {
-        viewSessionsAndResources: true,
-        checkInAttendance: true,
-        submitTasks: true,
-        rateSessionsAndGiveFeedback: true,
-        submitWeeklyGroupProgress: true,
-      };
-    default:
-      return {};
-  }
-}
-
-function publicUser(doc) {
+function publicUser(doc: any) {
   if (!doc) return null;
   const o = doc.toObject ? doc.toObject() : { ...doc };
   delete o.password;
@@ -61,38 +31,25 @@ function publicUser(doc) {
   return o;
 }
 
-async function resolveDivisionFilter(divisionParam) {
-  if (!divisionParam) return null;
-  const raw = String(divisionParam).trim();
-  if (!raw) return null;
-  if (mongoose.isValidObjectId(raw)) {
-    const d = await Division.findById(raw).lean();
-    return d ? d._id : { invalid: true };
-  }
-  const byName = await Division.findOne({ name: raw }).lean();
-  return byName ? byName._id : { notFound: true };
-}
 
-const createUserSchema = z.object({
+export const createUserSchema = z.object({
   firstName: z.string().min(2, "firstName is required."),
   lastName: z.string().min(2, "lastName is required."),
   username: z.string().min(3, "username is required."),
   email: z.string().email("Invalid email address."),
   role: z.enum(ROLES, {
-    errorMap: () => ({ message: `role must be one of: ${ROLES.join(", ")}.` }),
+    message: `role must be one of: ${ROLES.join(", ")}.`,
   }),
   divisions: z.array(z.string()),
   status: z.enum(STATUSES, {
-    errorMap: () => ({
-      message: `status must be one of: ${STATUSES.join(", ")}.`,
-    }),
+    message: `status must be one of: ${STATUSES.join(", ")}.`,
   }),
 });
 
 export async function createUser(req: Request, res: Response) {
   const parseResult = createUserSchema.safeParse(req.body ?? {});
   if (!parseResult.success) {
-    const error = parseResult.error.errors[0];
+    const error = parseResult.error.issues[0];
     return sendError(res, {
       status: 400,
       error: "Validation Error",
@@ -341,7 +298,7 @@ export async function createUser(req: Request, res: Response) {
       message:
         "User created successfully. A password has been sent to the user's email.",
     });
-  } catch (err) {
+  } catch (err : any) {
     if (err.code === 11000) {
       const field = Object.keys(err.keyPattern || {})[0] || "field";
       return sendError(res, {
@@ -355,11 +312,22 @@ export async function createUser(req: Request, res: Response) {
 }
 
 export async function listUsers(req: Request, res: Response) {
-  const { role, division, status, page = 1, limit = 20, search } = req.query;
-  const filter = {};
+  const role = typeof req.query.role === "string" ? req.query.role : undefined;
+  const division =
+    typeof req.query.division === "string" ? req.query.division : undefined;
+  const status =
+    typeof req.query.status === "string" ? req.query.status : undefined;
+  const search =
+    typeof req.query.search === "string" ? req.query.search : undefined;
 
-  if (role !== undefined && role !== "") {
-    if (!ROLES.includes(role)) {
+  const page = typeof req.query.page === "string" ? req.query.page : "1";
+  const limit = typeof req.query.limit === "string" ? req.query.limit : "20";
+
+  const filter: Record<string, any> = {};
+
+  // 1. Role Filtering
+  if (role && role.trim() !== "") {
+    if (!ROLES.includes(role as Role)) {
       return sendError(res, {
         status: 400,
         error: "Validation Error",
@@ -368,8 +336,10 @@ export async function listUsers(req: Request, res: Response) {
     }
     filter.role = role;
   }
-  if (status !== undefined && status !== "") {
-    if (!STATUSES.includes(status)) {
+
+  // 2. Status Filtering
+  if (status && status.trim() !== "") {
+    if (!STATUSES.includes(status as Status)) {
       return sendError(res, {
         status: 400,
         error: "Validation Error",
@@ -379,37 +349,50 @@ export async function listUsers(req: Request, res: Response) {
     filter.status = status;
   }
 
-  if (division !== undefined && division !== "") {
-    const resolved = await resolveDivisionFilter(division);
-    if (resolved?.invalid) {
-      return sendError(res, {
-        status: 400,
-        error: "Validation Error",
-        message: "Invalid division id.",
-      });
+  // 3. Merged Division Logic
+  if (division && division.trim() !== "") {
+    const rawDivision = division.trim();
+    let resolvedId: any = null;
+
+    if (mongoose.isValidObjectId(rawDivision)) {
+      // Look up division directly by MongoDB ObjectId
+      const d = await Division.findById(rawDivision).lean();
+      if (!d) {
+        return sendError(res, {
+          status: 400,
+          error: "Validation Error",
+          message: "Invalid division id.",
+        });
+      }
+      resolvedId = d._id;
+    } else {
+      // Fallback: Look up division by text Name matching
+      const byName = await Division.findOne({ name: rawDivision }).lean();
+      if (!byName) {
+        return sendResponse(res, {
+          status: 200,
+          success: true,
+          data: [] as any,
+          pagination: {
+            total: 0,
+            page: Math.max(1, parseInt(page, 10) || 1),
+            limit: Math.max(1, Math.min(100, parseInt(limit, 10) || 20)),
+            totalPages: 0,
+          },
+          message: "No users found for the given division filter.",
+        } as any);
+      }
+      resolvedId = byName._id;
     }
-    if (resolved?.notFound) {
-      return sendResponse(res, {
-        status: 200,
-        success: true,
-        data: [],
-        pagination: {
-          total: 0,
-          page: parseInt(page, 10) || 1,
-          limit: parseInt(limit, 10) || 20,
-          totalPages: 0,
-        },
-        message: "No users found for the given division filter.",
-      });
-    }
-    filter.divisions = resolved;
+
+    // Apply the extracted database ID directly to the query filter
+    filter.divisions = resolvedId;
   }
 
-  // Search filter for username or firstName + lastName
+  // 4. Search Filter
   let searchFilter = {};
-  if (search && typeof search === "string" && search.trim() !== "") {
+  if (search && search.trim() !== "") {
     const searchStr = search.trim();
-    // If search contains a space, try to match firstName + lastName
     if (searchStr.includes(" ")) {
       const [first, ...rest] = searchStr.split(" ");
       const last = rest.join(" ");
@@ -425,7 +408,6 @@ export async function listUsers(req: Request, res: Response) {
         ],
       };
     } else {
-      // Single word: match username, firstName, or lastName
       searchFilter = {
         $or: [
           { username: { $regex: searchStr, $options: "i" } },
@@ -436,6 +418,7 @@ export async function listUsers(req: Request, res: Response) {
     }
   }
 
+  // 5. Pagination Math
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 20));
   const skip = (pageNum - 1) * limitNum;
@@ -445,6 +428,7 @@ export async function listUsers(req: Request, res: Response) {
       ? { ...filter, ...searchFilter }
       : filter;
 
+  // 6. Database Execution
   const total = await User.countDocuments(finalFilter);
   const users = await User.find(finalFilter)
     .populate("divisions")
@@ -452,14 +436,17 @@ export async function listUsers(req: Request, res: Response) {
     .skip(skip)
     .limit(limitNum)
     .lean();
+
+  // 7. Sanitization
   for (const u of users) {
-    delete u.password;
-    delete u.refreshToken;
+    delete (u as any).password;
+    delete (u as any).refreshToken;
   }
+
   return sendResponse(res, {
     status: 200,
     success: true,
-    data: users,
+    data: users as any,
     pagination: {
       total,
       page: pageNum,
@@ -467,11 +454,11 @@ export async function listUsers(req: Request, res: Response) {
       totalPages: Math.ceil(total / limitNum),
     },
     message: "Users fetched successfully.",
-  });
+  } as any);
 }
 
 export async function getUserById(req: Request, res: Response) {
-  const { id } = req.params;
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, {
       status: 400,
@@ -487,18 +474,18 @@ export async function getUserById(req: Request, res: Response) {
       message: "User not found.",
     });
   }
-  delete user.password;
-  delete user.refreshToken;
+  delete (user as any).password;
+  delete (user as any).refreshToken;
   return sendResponse(res, {
     status: 200,
     success: true,
-    data: user,
+    data: user as any,
     message: "User fetched successfully.",
   });
 }
 
 export async function updateUser(req: Request, res: Response) {
-  const { id } = req.params;
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, {
       status: 400,
@@ -518,7 +505,7 @@ export async function updateUser(req: Request, res: Response) {
     "divisions",
     "status",
   ];
-  const updates = {};
+  const updates: Record<string, any> = {};
   for (const key of allowed) {
     if (Object.prototype.hasOwnProperty.call(body, key)) {
       updates[key] = body[key];
@@ -615,7 +602,7 @@ export async function updateUser(req: Request, res: Response) {
       data: publicUser(user),
       message: "User updated successfully.",
     });
-  } catch (err) {
+  } catch (err: any) {
     if (err.code === 11000) {
       const field = Object.keys(err.keyPattern || {})[0] || "field";
       return sendError(res, {
@@ -629,7 +616,7 @@ export async function updateUser(req: Request, res: Response) {
 }
 
 export async function deleteUser(req: Request, res: Response) {
-  const { id } = req.params;
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, {
       status: 400,
@@ -650,13 +637,13 @@ export async function deleteUser(req: Request, res: Response) {
   return sendResponse(res, {
     status: 200,
     success: true,
-    data: { id },
+    data: { id } as any,
     message: "User deleted successfully.",
   });
 }
 
 export async function updateStatus(req: Request, res: Response) {
-  const { id } = req.params;
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const { status } = req.body;
   if (!mongoose.isValidObjectId(id)) {
     return sendError(res, {
@@ -666,7 +653,7 @@ export async function updateStatus(req: Request, res: Response) {
     });
   }
 
-  if (!STATUSES.includes(status)) {
+  if (!STATUSES.includes(status as Status)) {
     return sendError(res, {
       status: 400,
       error: "Validation Error",
@@ -705,7 +692,7 @@ const createUserByInstructorSchema = z.object({
 export async function createUserByInstructor(req: Request, res: Response) {
   const parseResult = createUserByInstructorSchema.safeParse(req.body ?? {});
   if (!parseResult.success) {
-    const error = parseResult.error.errors[0];
+    const error = parseResult.error.issues[0];
     return sendError(res, {
       status: 400,
       error: "Validation Error",
@@ -747,8 +734,8 @@ export async function createUserByInstructor(req: Request, res: Response) {
       bootcamp: bootcampId,
       student: created._id,
       status: "active",
-      enrolledAt: new Date(),
-    });
+      joinedAt: new Date(),
+    } as any);
 
     // Send email with password
     try {
@@ -963,7 +950,7 @@ export async function createUserByInstructor(req: Request, res: Response) {
       message:
         "User created and enrolled in bootcamp successfully. Password sent to email.",
     });
-  } catch (err) {
+  } catch (err: any) {
     if (err.code === 11000) {
       const field = Object.keys(err.keyPattern || {})[0] || "field";
       return sendError(res, {

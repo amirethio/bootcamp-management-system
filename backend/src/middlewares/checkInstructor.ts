@@ -15,7 +15,7 @@ export const checkInstructor = async (req: Request, res: Response, next: NextFun
             });
         }
 
-        if (bootcamp.leadInstructor.toString() !== userId) {
+        if (!bootcamp.leadInstructor || bootcamp.leadInstructor.toString() !== userId) {
             return res.status(403).json({
                 error: "Forbidden",
                 message: "You do not have permission to perform this action.",
@@ -23,11 +23,12 @@ export const checkInstructor = async (req: Request, res: Response, next: NextFun
         }
 
         next();
-    } catch(err) {
+    } catch (err) {
         console.error(err);
+        const message = err instanceof Error ? err.message : String(err);
         return res.status(500).json({
             error: "Internal Server Error",
-            message: err.message,
+            message,
         });
     }
 }

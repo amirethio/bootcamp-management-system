@@ -1,7 +1,7 @@
 import express from 'express'
-import protect from '../middlewares/auth.js';
-import { checkInstructor } from '../middlewares/checkInstructor.js';
-import { getFeedbackPerBootcamp, getFeedbackPerSession, instructorFeedbackStats, requestSessionFeedback } from '../controllers/instructorFeedback.controller.js';
+import protect from '../middlewares/auth';
+import { checkInstructor } from '../middlewares/checkInstructor';
+import { getFeedbackPerBootcamp, getFeedbackPerSession, instructorFeedbackStats, requestSessionFeedback } from '../controllers/instructorFeedback.controller';
 
 
 const router = express.Router({ mergeParams: true });

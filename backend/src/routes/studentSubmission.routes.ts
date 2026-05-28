@@ -1,8 +1,8 @@
 import express from 'express'
-import { getPersonalSubmissions, getSubmissionGrade, updateSubmission } from '../controllers/studentSubmission.controller.js'
-import protect from '../middlewares/auth.js'
-import { restrictTo } from '../middlewares/checkRole.js'
-import upload from '../utils/multer.config.js'
+import { getPersonalSubmissions, getSubmissionGrade, updateSubmission } from '../controllers/studentSubmission.controller'
+import protect from '../middlewares/auth'
+import { restrictTo } from '../middlewares/checkRole'
+import upload from '../utils/multer.config'
 
 const router = express.Router({ mergeParams: true })
 /**

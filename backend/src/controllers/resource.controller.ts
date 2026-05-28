@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Resource from "../models/Resource.model";
 import z from "zod";
 import BootcampModel from "../models/Bootcamp.model";
+import SessionModel from "../models/Session.model";
 import path, { parse } from "path";
 
 const createResourceSchema = z.object({
@@ -19,7 +20,12 @@ const createResourceSchema = z.object({
 export async function createResource(req: Request, res: Response) {
     try {
         const { title, type } = req.body;
-        const { bootcampId, sessionId } = req.params;
+        const bootcampIdParam = Array.isArray(req.params.bootcampId)
+            ? Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId[0]
+            : Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+        const sessionIdParam = Array.isArray(req.params.sessionId)
+            ? Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId[0]
+            : Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId;
         
         let finalUrl = req.body.url;
 
@@ -33,33 +39,42 @@ export async function createResource(req: Request, res: Response) {
             title,
             type,
             url: finalUrl,
-            bootcampId,
-            sessionId,
+            bootcampId: bootcampIdParam,
+            sessionId: sessionIdParam,
         });
 
         if (!parseResult.success) {
             return res.status(400).json({
                 error: "Validation Error",
-                message: parseResult.error.errors.map(e => e.message).join(" ")
+                message: parseResult.error.issues.map(({ message }) => message).join(" ")
             });
         }
 
-        const bootcamp = await BootcampModel.findById(bootcampId);
+        const bootcamp = await BootcampModel.findById(bootcampIdParam);
         if (!bootcamp) {
             return res.status(404).json({ error: "Not Found", message: "Bootcamp not found." });
         }
-        if (sessionId && bootcamp.sessions && !bootcamp.sessions.includes(sessionId)) {
-             return res.status(400).json({ error: "Validation Error", message: "Session does not belong to this bootcamp." });
+        if (sessionIdParam) {
+            const session = await SessionModel.findOne({
+                _id: sessionIdParam,
+                bootcamp: bootcampIdParam,
+            });
+            if (!session) {
+                return res.status(400).json({
+                    error: "Validation Error",
+                    message: "Session does not belong to this bootcamp.",
+                });
+            }
         }
 
         const resource = await Resource.create({
             title,
             type,
-            division: bootcamp.division_id || bootcamp.division, 
+            division: bootcamp.division_id,
             url: finalUrl,
-            session: sessionId || null,
+            session: sessionIdParam || null,
             uploadedBy: req.user.id,
-            bootcamp: bootcampId
+            bootcamp: bootcampIdParam,
         });
 
         return res.status(201).json({
@@ -70,13 +85,13 @@ export async function createResource(req: Request, res: Response) {
     } catch (err) {
         console.error("Create Resource Error:", err);
         
-        if (err.name === 'CastError') {
-            return res.status(400).json({ error: "Invalid ID", message: `Invalid format for ${err.path}` });
+        if (err instanceof Error && err.name === 'CastError') {
+            return res.status(400).json({ error: "Invalid ID", message: `Invalid format for ${(err as any).path}` });
         }
 
         res.status(500).json({
             error: "Internal Server Error",
-            message: err.message || "An unexpected error occurred",
+            message: err instanceof Error ? err.message : String(err),
         });
     }
 }
@@ -87,12 +102,12 @@ const getResourcesSchema = z.object({
 })
 export async function getResources(req: Request, res: Response) {
     const parseResult = getResourcesSchema.safeParse({
-        bootcampId: req.params.bootcampId,
-        sessionId: req.params.sessionId,
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId,
+        sessionId: Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId,
     });
 
     if (!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message);
+        const errors = parseResult.error.issues.map(({ message }) => message);
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(" ")
@@ -101,8 +116,9 @@ export async function getResources(req: Request, res: Response) {
 
     try {
         const { bootcampId, sessionId } = parseResult.data;
-        const filter = { bootcamp: bootcampId };
-        if (sessionId) filter.session = sessionId;
+        const filter = sessionId
+            ? { bootcamp: bootcampId, session: sessionId }
+            : { bootcamp: bootcampId };
         const resources = await Resource.find(filter)
             .populate("division session uploadedBy")
             .sort({ createdAt: -1 });
@@ -112,9 +128,10 @@ export async function getResources(req: Request, res: Response) {
             resources
          });
     } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         return res.status(500).json({
             error: "Internal Server Error",
-            message: err.message,
+            message,
         });
     }
 }
@@ -126,13 +143,13 @@ const getResourceByIdSchema = z.object({
 })
 export async function getResourceById(req: Request, res: Response) {
     const parseResult = getResourceByIdSchema.safeParse({
-        resourceId: req.params.resourceId,
-        bootcampId: req.params.bootcampId,
-        sessionId: req.params.sessionId,
+        resourceId: Array.isArray(req.params.resourceId) ? req.params.resourceId[0] : req.params.resourceId,
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId,
+        sessionId: Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId,
     });
 
     if (!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message);
+        const errors = parseResult.error.issues.map(({ message }) => message);
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(" ")
@@ -141,8 +158,9 @@ export async function getResourceById(req: Request, res: Response) {
 
     try {
         const { resourceId, bootcampId, sessionId } = parseResult.data;
-        const filter = { _id: resourceId, bootcamp: bootcampId };
-        if (sessionId) filter.session = sessionId;
+        const filter = sessionId
+            ? { _id: resourceId, bootcamp: bootcampId, session: sessionId }
+            : { _id: resourceId, bootcamp: bootcampId };
         const resource = await Resource.findOne(filter)
                                         .populate("division", "name")
                                         .populate("session", "title")
@@ -160,9 +178,10 @@ export async function getResourceById(req: Request, res: Response) {
             resource
          });
     } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         return res.status(500).json({
             error: "Internal Server Error",
-            message: err.message,
+            message,
         });
     }
 }
@@ -174,13 +193,13 @@ const downloadResourceSchema = z.object({
 })
 export async function downloadResource(req: Request, res: Response) {
     const parseResult = downloadResourceSchema.safeParse({
-        resourceId: req.params.resourceId,
-        bootcampId: req.params.bootcampId,
-        sessionId: req.params.sessionId,
+        resourceId: Array.isArray(req.params.resourceId) ? req.params.resourceId[0] : req.params.resourceId,
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId,
+        sessionId: Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId,
     });
 
     if (!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message);
+        const errors = parseResult.error.issues.map(({ message }) => message);
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(" ")
@@ -189,8 +208,9 @@ export async function downloadResource(req: Request, res: Response) {
 
     try {
         const { resourceId, bootcampId, sessionId } = parseResult.data;
-        const filter = { _id: resourceId, bootcamp: bootcampId };
-        if (sessionId) filter.session = sessionId;
+        const filter = sessionId
+            ? { _id: resourceId, bootcamp: bootcampId, session: sessionId }
+            : { _id: resourceId, bootcamp: bootcampId };
         const resource = await Resource.findOne(filter);
         if (!resource) {
             return res.status(404).json({
@@ -216,9 +236,10 @@ export async function downloadResource(req: Request, res: Response) {
             }
         });
     } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         return res.status(500).json({
             error: "Internal Server Error",
-            message: err.message || 'Internal server error.'
+            message,
         });
     }
 }
@@ -228,10 +249,10 @@ const deleteResourceSchema = z.object({
 })
 export async function deleteResource(req: Request, res: Response) {
     const parseResult = deleteResourceSchema.safeParse({
-        resourceId: req.params.resourceId,
+        resourceId: Array.isArray(req.params.resourceId) ? req.params.resourceId[0] : req.params.resourceId,
     });
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message);
+        const errors = parseResult.error.issues.map(({ message }) => message);
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(" ")
@@ -254,9 +275,10 @@ export async function deleteResource(req: Request, res: Response) {
         });
 
     } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         return res.status(500).json({
             error: "Internal Server Error",
-            message: err.message,
+            message,
         });
     }
 }
@@ -277,8 +299,8 @@ export async function updateResourceMetaData(req: Request, res: Response) {
     })
     
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message)
-        res.status(400).json({ 
+        const errors = parseResult.error.issues.map(({ message }) => message)
+        return res.status(400).json({ 
             error: "Validation Error",
             message: errors.join(" ")
          })
@@ -287,8 +309,9 @@ export async function updateResourceMetaData(req: Request, res: Response) {
     try {
         const { title, url, bootcampId, resourceId, type, sessionId } = parseResult.data
 
-        const filter = { _id: resourceId, bootcamp: bootcampId };
-        if (sessionId) filter.session = sessionId;
+        const filter = sessionId
+            ? { _id: resourceId, bootcamp: bootcampId, session: sessionId }
+            : { _id: resourceId, bootcamp: bootcampId };
         const resource = await Resource.findOne(filter);
 
         if (!resource) {
@@ -301,7 +324,7 @@ export async function updateResourceMetaData(req: Request, res: Response) {
         if (title) resource.title = title;
         if (url) resource.url = url;
         if (type) resource.type = type;
-        if (sessionId !== undefined) resource.session = sessionId;
+        if (sessionId !== undefined) resource.session = sessionId as any;
         
         await resource.save();
 
@@ -311,9 +334,10 @@ export async function updateResourceMetaData(req: Request, res: Response) {
         });
 
     } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
         res.status(500).json({
             error: "Internal Server Error",
-            message: err.message,
+            message,
          });
     }
 }

@@ -35,13 +35,13 @@ const submitFeedbackSchema = z.object({
 })
 export const submitSessionFeedback = async (req: Request, res: Response) => {
     const parseResult = submitFeedbackSchema.safeParse({
-        sessionId: req.params.sessionId,
+        sessionId: Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId,
         rating: req.body.rating,
         comment: req.body.comment
     });
 
     if (!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message);
+        const errors = parseResult.error.issues.map(e => e.message);
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
@@ -99,11 +99,11 @@ const getOwnFeedbackSubmissionsSchema = z.object({
 })
 export const getOwnFeedbackSubmissions = async (req: Request, res: Response) => {
     const parseResult = getOwnFeedbackSubmissionsSchema.safeParse({
-        sessionId: req.params.sessionId
+        sessionId: Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId
     })
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
-        res.status(400).json({
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
+        return res.status(400).json({
             error: "Validation Error",
             message: errors
         })
@@ -132,14 +132,14 @@ const updateSessionFeedbackSchema = z.object({
 })
 export const updateSessionFeedback = async (req: Request, res: Response) => {
     const parseResult = updateSessionFeedbackSchema.safeParse({
-        sessionId: req.params.sessionId,
+        sessionId: Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId,
         rating: req.body.rating,
         comment: req.body.comment
     });
 
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(e => e.message).join(", ")
-        res.status(400).json({
+        const errors = parseResult.error.issues.map(e => e.message).join(", ")
+        return res.status(400).json({
             error: "Validation Error",
             message: errors
         })
@@ -156,7 +156,7 @@ export const updateSessionFeedback = async (req: Request, res: Response) => {
             })
         }
 
-        if(feedback.createdAt && (new Date() - feedback.createdAt) > 48 * 60 * 60 * 1000) {
+        if(feedback.createdAt && (new Date().getTime() - feedback.createdAt.getTime()) > 48 * 60 * 60 * 1000) {
             return res.status(400).json({
                 error: "Bad Request",
                 message: "Feedback can only be updated within 48 hours of submission"

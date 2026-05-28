@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 
 
-import Bootcamp from "../models/Bootcamp.model.js";
-import BootcampHelper from "../models/BootcampHelper.model.js";
-import Enrollment from "../models/Enrollment.model.js";
+import Bootcamp from "../models/Bootcamp.model";
+import BootcampHelper from "../models/BootcampHelper.model";
+import Enrollment from "../models/Enrollment.model";
 
 /**
  * Get all bootcamps for the current user
@@ -122,7 +122,7 @@ export const getMyBootcamps = async (req: Request, res: Response, next: NextFunc
  */
 export const getMyBootcampRole = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { bootcampId } = req.params;
+    const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
     const userId = req.user.id;
 
     // 1. Check if user is lead instructor
@@ -134,7 +134,7 @@ export const getMyBootcampRole = async (req: Request, res: Response, next: NextF
       });
     }
 
-    const isLeadInstructor = bootcamp.leadInstructor.toString() === userId;
+    const isLeadInstructor = bootcamp.leadInstructor?.toString() === userId;
     if (isLeadInstructor) {
       return res.status(200).json({
         success: true,
@@ -203,7 +203,7 @@ export const getMyBootcampRole = async (req: Request, res: Response, next: NextF
  */
 export const getBootcampById = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { bootcampId } = req.params;
+    const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
     const userId = req.user.id;
 
     // 1. Find bootcamp
@@ -249,7 +249,7 @@ export const getBootcampById = async (req: Request, res: Response, next: NextFun
     });
 
     // 7. Get session count
-    const SessionModel = (await import("../models/Session.model.js")).default;
+    const SessionModel = (await import("../models/Session.model")).default;
     const sessionCount = await SessionModel.countDocuments({
       bootcamp: bootcampId
     });

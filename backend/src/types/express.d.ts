@@ -1,10 +1,10 @@
-import { IUser } from "../models/User.model";
+import { ParamsDictionary } from "express-serve-static-core";
 
-declare global {
-  namespace Express {
-    interface Request {
-      user: any; // Adjust this type based on your actual user object structure
-    }
+declare module "express-serve-static-core" {
+  interface Request<P = ParamsDictionary, ResBody = any, ReqBody = any, ReqQuery = any> {
+    user: any;
+    params: Record<string, any>;
+    query: any;
   }
 }
 

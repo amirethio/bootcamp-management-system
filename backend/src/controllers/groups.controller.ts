@@ -20,15 +20,14 @@ const addGroupMembersSchema = z.object({
 const updateGroupSchema = z.object({
   name: z.string().min(2, "group name is required").trim().optional(),
   description: z.string().optional(),
+  members: z.array(z.string()).optional(),
 });
 export const createGroup = async (req: Request, res: Response) => {
   console.log("its inside create group");
 
   try {
     const validatedData = createGroupSchema.parse(req.body);
-    const { bootcampId } = req.params;
-
-    validatedData.bootcamp = bootcampId;
+    const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
     //  Create Group
     const group = await GroupModel.create({
@@ -108,7 +107,8 @@ export const createGroup = async (req: Request, res: Response) => {
 
 export const addGroupMembers = async (req: Request, res: Response) => {
   try {
-    const { bootcampId, groupId } = req.params;
+    const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+    const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
     const userId = req.user.id;
 
     const validatedData = addGroupMembersSchema.parse(req.body);
@@ -211,7 +211,9 @@ export const addGroupMembers = async (req: Request, res: Response) => {
 };
 
 export const removeStudent = async (req: Request, res: Response) => {
-  const { bootcampId, groupId, studentId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
+  const studentId = Array.isArray(req.params.studentId) ? req.params.studentId[0] : req.params.studentId;
   try {
     const group = await GroupModel.findOne({
       _id: groupId,
@@ -257,7 +259,7 @@ export const removeStudent = async (req: Request, res: Response) => {
 };
 
 export const getMyGroup = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
   const userId = req.user.id;
 
   try {
@@ -289,7 +291,8 @@ export const getMyGroup = async (req: Request, res: Response) => {
 };
 
 export const deleteGroup = async (req: Request, res: Response) => {
-  const { bootcampId, groupId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
 
   try {
     // check group exist
@@ -326,7 +329,7 @@ export const deleteGroup = async (req: Request, res: Response) => {
 };
 
 export const getAllGroups = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const groups = await GroupModel.find({ bootcamp: bootcampId });
@@ -346,7 +349,8 @@ export const getAllGroups = async (req: Request, res: Response) => {
 // get group detail with members
 
 export const getGroupDetails = async (req: Request, res: Response) => {
-  const { bootcampId, groupId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
 
   try {
     // check group exist
@@ -384,7 +388,8 @@ export const getGroupDetails = async (req: Request, res: Response) => {
 };
 
 export const updateGroup = async (req: Request, res: Response) => {
-  const { bootcampId, groupId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
 
   try {
     // check group exist and update
@@ -444,7 +449,7 @@ export const updateGroup = async (req: Request, res: Response) => {
 };
 
 export const getAvailableStudents = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     // Get all enrolled students in this bootcamp

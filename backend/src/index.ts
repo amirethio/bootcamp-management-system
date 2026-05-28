@@ -135,7 +135,13 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 
 
 const startServer = async () => {
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (error) {
+    console.warn(
+      "Failed to connect to MongoDB. Server is starting in degraded mode.",
+    );
+  }
 
   app.listen(port, "0.0.0.0", () => {
     console.log("Server is running on port: " + port);

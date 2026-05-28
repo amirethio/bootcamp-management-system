@@ -5,7 +5,7 @@ import BootcampHelperModel from "../models/BootcampHelper.model";
 import SessionModel from "../models/Session.model";
 import AttendancePermissionRequestModel from "../models/AttendancePermissionRequest.model";
 
-async function resolveBootcampId(req) {
+async function resolveBootcampId(req: Request & { bootcampId?: string }) {
   if (
     req.params.bootcampId &&
     mongoose.isValidObjectId(req.params.bootcampId)
@@ -27,12 +27,12 @@ async function resolveBootcampId(req) {
   return null;
 }
 
-export const attendanceManagerOnly = async (req: Request, res: Response, next: NextFunction) => {
+export const attendanceManagerOnly = async (req: Request & { bootcampId?: string }, res: Response, next: NextFunction) => {
   try {
     const userId = req.user.id;
     const bootcampId = await resolveBootcampId(req);
 
-    if (!bootcampId) {
+    if (!bootcampId || typeof bootcampId !== 'string') {
       return res.status(400).json({
         error: "Validation Error",
         message: "Could not resolve bootcamp from request.",
@@ -49,7 +49,7 @@ export const attendanceManagerOnly = async (req: Request, res: Response, next: N
 
     // 1. Lead instructor passes
     if (bootcamp.leadInstructor?.toString() === userId) {
-      req.bootcampId = bootcampId;
+      if (typeof bootcampId === 'string') req.bootcampId = bootcampId;
       return next();
     }
 
@@ -67,7 +67,7 @@ export const attendanceManagerOnly = async (req: Request, res: Response, next: N
       });
     }
 
-    req.bootcampId = bootcampId;
+    if (typeof bootcampId === 'string') req.bootcampId = bootcampId;
     return next();
   } catch (err) {
     return res

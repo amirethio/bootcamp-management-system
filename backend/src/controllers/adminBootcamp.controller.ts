@@ -56,7 +56,7 @@ export const createBootcamp = async (req:Request, res: Response, next: NextFunct
     }
 
     //  validate students
-    let validStudents = [];
+    let validStudents: string[] = [];
 
     if (data.students && data.students.length > 0) {
       // remove duplicates
@@ -260,7 +260,7 @@ export const getAllBootcamps = async (req: Request, res: Response, next: NextFun
           _id: bootcamp._id,
           name: bootcamp.name,
           description: bootcamp.description,
-          division: bootcamp.division_id?.name || null,
+          division: (bootcamp.division_id as any)?.name || null,
           division_id: bootcamp.division_id,
           startDate: bootcamp.startDate,
           endDate: bootcamp.endDate,
@@ -286,7 +286,7 @@ export const getAllBootcamps = async (req: Request, res: Response, next: NextFun
 // get single bootcamp by id
 export const getBootcampById = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const bootcamp = await Bootcamp.findById(req.params.id)
+    const bootcamp = await Bootcamp.findById(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id)
       .populate("leadInstructor", "firstName lastName email")
       .populate("division_id", "name")
       .lean();
@@ -354,7 +354,7 @@ export const assignLeadInstructor = async (req: Request, res: Response, next: Ne
 
     // 2. update bootcamp
     const bootcamp = await Bootcamp.findByIdAndUpdate(
-      req.params.id,
+      Array.isArray(req.params.id) ? req.params.id[0] : req.params.id,
       { leadInstructor: instructorId },
       { new: true },
     )
@@ -377,7 +377,7 @@ export const assignLeadInstructor = async (req: Request, res: Response, next: Ne
       return res.status(400).json({
         success: false,
         message: "Validation error",
-        issues: err.errors,
+        issues: err.issues,
       });
     }
     next(err);
@@ -388,7 +388,7 @@ export const updateBootcamp = async (req: Request, res: Response, next: NextFunc
   try {
     const data = updateBootcampSchema.parse(req.body);
 
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id)) {
       return res.status(400).json({
         success: false,
         message: "Invalid Bootcamp ID",
@@ -424,7 +424,7 @@ export const updateBootcamp = async (req: Request, res: Response, next: NextFunc
       data.students = uniqueIds;
     }
 
-    const bootcamp = await Bootcamp.findByIdAndUpdate(req.params.id, data, {
+    const bootcamp = await Bootcamp.findByIdAndUpdate(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, data, {
       new: true,
     })
       .populate("leadInstructor", "firstName lastName email")
@@ -456,7 +456,7 @@ export const updateBootcamp = async (req: Request, res: Response, next: NextFunc
 
 export const deleteBootcamp = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
@@ -485,7 +485,7 @@ export const deleteBootcamp = async (req: Request, res: Response, next: NextFunc
 
 export const softDeleteBootcamp = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     // validation
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -519,7 +519,7 @@ export const softDeleteBootcamp = async (req: Request, res: Response, next: Next
 };
 export const reactivateBootcamp = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { id } = req.params;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({

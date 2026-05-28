@@ -1,11 +1,18 @@
 import jwt from 'jsonwebtoken';
+import { ObjectId } from 'mongodb';
 
 
 export interface Decode {
   id: string;
 }
 
-export const generateAccessToken = (user) => {
+export interface UserPayload {
+  _id: ObjectId;
+  username: string;
+  role: string;
+}
+
+export const generateAccessToken = (user: UserPayload) => {
     const payload = {
         id: user._id,
         username: user.username,
@@ -14,7 +21,7 @@ export const generateAccessToken = (user) => {
     return jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET as string, { expiresIn: '1h' });
 }
 
-export const generateRefreshToken = (user) => {
+export const generateRefreshToken = (user: UserPayload) => {
     const payload = {
         id: user._id,
     }

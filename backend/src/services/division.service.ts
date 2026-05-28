@@ -6,13 +6,13 @@ import User from "../models/User.model";
 import UserModel from "../models/User.model";
 
 // create a new division
-export async function createDivision(payload) {
+export async function createDivision(payload: any) {
   return Division.create(payload);
 }
 
 // update division
 
-export async function updateDivision(id, updates) {
+export async function updateDivision(id: string, updates: any) {
   const updated = await Division.findByIdAndUpdate(id, updates, {
     new: true,
     runValidators: true,
@@ -21,7 +21,7 @@ export async function updateDivision(id, updates) {
 }
 
 // Get a division by its id
-export async function getDivisionById(id) {
+export async function getDivisionById(id: string) {
   return Division.findById(id);
 }
 
@@ -197,7 +197,7 @@ export async function listDivisionsWithStats() {
   ]).exec();
 }
 // Fetch number of bootcamps and total lead instructors in a given division
-export async function getDivisionStatistics(divisionId) {
+export async function getDivisionStatistics(divisionId: string) {
   // Count bootcamps in the division (using division_id)
   const bootcampCount = await Bootcamp.countDocuments({ division_id: divisionId });
 
@@ -225,7 +225,7 @@ export async function getDivisionStatistics(divisionId) {
 
 // delete division
 
-export async function deleteDivision(id) {
+export async function deleteDivision(id: string) {
   return Division.findOneAndUpdate(
     {
       _id: new mongoose.Types.ObjectId(id),
@@ -243,7 +243,7 @@ export async function deleteDivision(id) {
 
 // reactivate division
 
-export async function reactivateDivision(id) {
+export async function reactivateDivision(id: string) {
   return Division.findOneAndUpdate(
     {
       _id: new mongoose.Types.ObjectId(id),

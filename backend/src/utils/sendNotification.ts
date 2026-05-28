@@ -1,8 +1,16 @@
 
-import NotificationModel from '../models/Notifications.model.js';
-import UserModel from '../models/User.model.js';
-import transporter from './mailer.js';
+import mongoose from 'mongoose';
+import NotificationModel from '../models/Notifications.model';
+import UserModel from '../models/User.model';
+import transporter from './mailer';
 
+interface SendNotificationOptions {
+  userId: string | mongoose.Types.ObjectId;
+  title: string;
+  message: string;
+  type: string;
+  link?: string;
+}
 
 /**
  * Utility to send a notification to a user, respecting their preferences.
@@ -24,7 +32,7 @@ import transporter from './mailer.js';
  * @param {string} [options.link] - Optional link for the notification
  * @returns {Promise<Object|null>} The created notification document or null if none sent
  */
-export async function sendNotification({ userId, title, message, type }) {
+export async function sendNotification({ userId, title, message, type }: SendNotificationOptions) {
   
   const link = process.env.DEPLOYED_FRONTEND_URL
   if (!userId || !title || !message || !type) {
@@ -42,7 +50,8 @@ export async function sendNotification({ userId, title, message, type }) {
   if (typeKey.endsWith('_posted')) typeKey = typeKey.replace('_posted', '');
   if (typeKey.endsWith('_request')) typeKey = typeKey.replace('_request', '');
   if (typeKey.endsWith('_expelled')) typeKey = typeKey.replace('_expelled', '');
-  const typeAllowed = prefs.types?.[typeKey] !== false;
+  const types = prefs.types as Record<string, boolean> | undefined;
+  const typeAllowed = types?.[typeKey] !== false;
 
   let notification = null;
 

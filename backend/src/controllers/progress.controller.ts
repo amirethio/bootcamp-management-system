@@ -16,7 +16,7 @@ const updateProgressSchema = z.object({
   link: z.string().url("Link must be a valid URL").optional(),
 });
 export const createProgress = async (req: Request, res: Response) => {
-  const { groupId } = req.params;
+  const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
   const userId = req.user.id;
 
   try {
@@ -25,7 +25,14 @@ export const createProgress = async (req: Request, res: Response) => {
     //validate group exist
     const group = await GroupModel.findById(groupId).populate("bootcamp");
 
-    if (!group || !group.bootcamp || group.bootcamp.isDeleted) {
+    if (!group) {
+      return res.status(404).json({
+        message: "Group or bootcamp not found",
+      });
+    }
+
+    const bootcamp = group.bootcamp as any;
+    if (!bootcamp || bootcamp.isDeleted) {
       return res.status(404).json({
         message: "Group or bootcamp not found",
       });
@@ -73,7 +80,7 @@ export const createProgress = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         message: "Validation error",
-        errors: error.errors,
+        errors: error.issues,
       });
     }
 
@@ -84,7 +91,8 @@ export const createProgress = async (req: Request, res: Response) => {
 };
 
 export const updateProgressDetail = async (req: Request, res: Response) => {
-  const { progressId, groupId } = req.params;
+  const progressId = Array.isArray(req.params.progressId) ? req.params.progressId[0] : req.params.progressId;
+  const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
   const userId = req.user.id;
 
   try {
@@ -117,7 +125,7 @@ export const updateProgressDetail = async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         message: "Validation error",
-        errors: error.errors,
+        errors: error.issues,
       });
     }
 
@@ -127,7 +135,7 @@ export const updateProgressDetail = async (req: Request, res: Response) => {
   }
 };
 export const getProgressDetail = async (req: Request, res: Response) => {
-  const { groupId } = req.params;
+  const groupId = Array.isArray(req.params.groupId) ? req.params.groupId[0] : req.params.groupId;
   const userId = req.user.id;
 
   try {
@@ -153,12 +161,12 @@ export const getProgressDetail = async (req: Request, res: Response) => {
 };
 
 export const getAllWeekProgress = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
   const weekNumber = req.query.week;
 
   try {
     // build query
-    const query = {
+    const query: { bootcamp: string; weekNumber?: number } = {
       bootcamp: bootcampId,
     };
 
@@ -182,7 +190,8 @@ export const getAllWeekProgress = async (req: Request, res: Response) => {
 };
 
 export const getMissingGroup = async (req: Request, res: Response) => {
-  const { bootcampId, weekNumber } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const weekNumber = Array.isArray(req.params.weekNumber) ? req.params.weekNumber[0] : req.params.weekNumber;
 
   try {
     const progress = await GroupProgressModel.find({

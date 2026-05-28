@@ -12,22 +12,20 @@ const createTaskSchema = z.object({
     deadline: z.string().refine(dateStr => !isNaN(Date.parse(dateStr)), {
         message: "Invalid date format"
     }),
-    submissionType: z.enum(["File", "Link", "Both"], {
-        errorMap: () => ({ message: "Submission type must be one of: File, Link, Both" })
-    }),
+    submissionType: z.enum(["File", "Link", "Both"] as const),
     maxScore: z.number().optional()
 })
 export const createTask = async (req: Request, res: Response) => {
     const parseResult = createTaskSchema.safeParse({
         title: req.body.title,
         description: req.body.description,
-        bootcampId: req.params.bootcampId,
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId,
         deadline: req.body.deadline,
         submissionType: req.body.submissionType,
         maxScore: req.body.maxScore
     })
     if(!parseResult.success) {
-        const errors = parseResult.error?.errors?.map(err => err.message) || ['Validation failed']
+        const errors = parseResult.error.issues.map(err => err.message)
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
@@ -38,12 +36,13 @@ export const createTask = async (req: Request, res: Response) => {
         const { title, description, bootcampId, deadline, submissionType, maxScore } = parseResult.data
         const bootcamp = await BootcampModel.findById(bootcampId)
         if(!bootcamp) return res.status(404).json({ error: "Bootcamp not found" })
+        if(!bootcamp.leadInstructor) return res.status(400).json({ error: "Bootcamp lead instructor not assigned" })
 
         const newTask = await TaskModel.create({
             title,
             description,
-            bootcamp,
-            instructor: bootcamp.leadInstructor,
+            bootcamp: bootcamp._id,
+            instructor: bootcamp.leadInstructor as any,
             deadline: new Date(deadline),
             submissionType,
             maxScore
@@ -67,10 +66,10 @@ const getTasksSchema = z.object({
 })
 export const getAllTasks = async (req: Request, res: Response) => {
     const parseResult = getTasksSchema.safeParse({
-        bootcampId: req.params.bootcampId
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId
     })
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(err => err.message)
+        const errors = parseResult.error.issues.map(err => err.message)
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
@@ -104,11 +103,11 @@ const getTaskByIdSchema = z.object({
 })
 export const getTaskById = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse({
-        bootcampId: req.params.bootcampId,
-        taskId: req.params.taskId
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId,
+        taskId: Array.isArray(req.params.taskId) ? req.params.taskId[0] : req.params.taskId
     })
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(err => err.message)
+        const errors = parseResult.error.issues.map(err => err.message)
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
@@ -143,9 +142,7 @@ const updateTaskSchema = z.object({
     deadline: z.string().refine(dateStr => !isNaN(Date.parse(dateStr)), {
         message: "Invalid date format"
      }).optional(),
-    submissionType: z.enum(["File", "Link", "Both"], {
-        errorMap: () => ({ message: "Submission type must be one of: File, Link, Both" })
-    }).optional(),
+    submissionType: z.enum(["File", "Link", "Both"] as const).optional(),
     bootcampId: z.string().min(1, "Bootcamp ID is required"),
     taskId: z.string().min(1, "Task ID is required")
 })
@@ -156,12 +153,12 @@ export const updateTask = async (req: Request, res: Response) => {
         maxScore: req.body.maxScore,
         deadline: req.body.deadline,
         submissionType: req.body.submissionType,
-        bootcampId: req.params.bootcampId,
-        taskId: req.params.taskId
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId,
+        taskId: Array.isArray(req.params.taskId) ? req.params.taskId[0] : req.params.taskId
     })
 
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(err => err.message)
+        const errors = parseResult.error.issues.map(err => err.message)
         return res.status(400).json({ 
             error: "Validation Error",
             message: errors.join(", ")
@@ -200,13 +197,13 @@ export const updateTask = async (req: Request, res: Response) => {
 
 export const deleteTask = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse({
-        bootcampId: req.params.bootcampId,
-        taskId: req.params.taskId
+        bootcampId: Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId,
+        taskId: Array.isArray(req.params.taskId) ? req.params.taskId[0] : req.params.taskId
     })
 
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(err => err.message)
-        res.status(400).json({
+        const errors = parseResult.error.issues.map(err => err.message)
+        return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
         })
@@ -232,7 +229,7 @@ export const deleteTask = async (req: Request, res: Response) => {
 export const getAllSubmissionForTask = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse(req.params)
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(err => err.message)
+        const errors = parseResult.error.issues.map(err => err.message)
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")
@@ -263,7 +260,7 @@ export const getAllSubmissionForTask = async (req: Request, res: Response) => {
 export const getSubmissionStats = async (req: Request, res: Response) => {
     const parseResult = getTaskByIdSchema.safeParse(req.params)
     if(!parseResult.success) {
-        const errors = parseResult.error.errors.map(err => err.message)
+        const errors = parseResult.error.issues.map(err => err.message)
         return res.status(400).json({
             error: "Validation Error",
             message: errors.join(", ")

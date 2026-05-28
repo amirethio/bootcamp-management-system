@@ -6,7 +6,7 @@ import TaskModel from "../models/Task.model";
 import SubmissionModel from "../models/Submission.model";
 
 export const getOverview = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const stats = await EnrollmentModel.aggregate([
@@ -32,7 +32,8 @@ export const getOverview = async (req: Request, res: Response) => {
 
     for (const s of stats) {
       result.total += s.count;
-      result[s._id] = s.count;
+      const status = s._id as keyof typeof result;
+      result[status] = s.count;
     }
 
     return res.status(200).json({
@@ -50,7 +51,7 @@ export const getOverview = async (req: Request, res: Response) => {
 };
 
 export const getAttendanceTrend = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const data = await AttendanceModel.aggregate([
@@ -92,7 +93,7 @@ export const getAttendanceTrend = async (req: Request, res: Response) => {
 };
 
 export const getTaskCompletion = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const bootcampObjectId = new mongoose.Types.ObjectId(bootcampId);
@@ -157,7 +158,7 @@ export const getTaskCompletion = async (req: Request, res: Response) => {
 };
 
 export const getStudentPerformance = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const bootcampObjectId = new mongoose.Types.ObjectId(bootcampId);

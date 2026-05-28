@@ -5,11 +5,19 @@ import BootcampModel from "../models/Bootcamp.model";
 import BootcampHelperModel from "../models/BootcampHelper.model";
 import EnrollmentModel from "../models/Enrollment.model";
 
-export const requirePermission = (options = {}, student = false) => {
+type RequirePermissionOptions = {
+  permission?: string;
+  student?: boolean;
+};
+
+export const requirePermission = (
+  options: string | RequirePermissionOptions = {},
+  student = false,
+) => {
   // Support both: requirePermission("edit_progress") 
   // and: requirePermission({ permission: "edit_progress", student: true })
   const permission = typeof options === 'string' ? options : options.permission;
-  const allowStudent = typeof options === 'object' ? options.student : student;
+  const allowStudent = typeof options === 'string' ? student : options.student ?? student;
 
   return async (req: Request, res: Response, next: NextFunction) => {
     // Ensure bootcampId exists in params (requires mergeParams: true in router)
@@ -65,7 +73,8 @@ export const requirePermission = (options = {}, student = false) => {
       // If no specific permission string was provided, being a member is enough
       if (!permission) return next();
 
-      if (!member.permissions?.[permission]) {
+      const permissions = member.permissions as Record<string, boolean> | undefined;
+      if (!permissions?.[permission]) {
         return res.status(403).json({
           error: "Forbidden",
           message: `Missing '${permission}' permission.`,
@@ -74,9 +83,10 @@ export const requirePermission = (options = {}, student = false) => {
 
       next();
     } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
       return res.status(500).json({
         error: "Internal Server Error",
-        message: err.message,
+        message,
       });
     }
   };

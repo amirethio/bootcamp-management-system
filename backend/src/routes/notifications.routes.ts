@@ -1,6 +1,6 @@
 import express from 'express'
-import protect from '../middlewares/auth.js';
-import { deleteNotification, getNotifications, markAllAsRead, markAsRead, unreadCount } from '../controllers/notifications.controller.js';
+import protect from '../middlewares/auth';
+import { deleteNotification, getNotifications, markAllAsRead, markAsRead, unreadCount } from '../controllers/notifications.controller';
 
 const router = express.Router();
 

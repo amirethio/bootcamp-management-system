@@ -37,7 +37,7 @@ export const getBootcamps = async (req: Request, res: Response) => {
 };
 
 export const getSingleBootcamp = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
   const userId = req.user.id;
   try {
     const bootcampData = await bootcamp.findOne({
@@ -54,7 +54,7 @@ export const getSingleBootcamp = async (req: Request, res: Response) => {
 };
 
 export const addHelper = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   console.log('=== ADD HELPER DEBUG ===');
   console.log('bootcampId from params:', bootcampId);
@@ -109,7 +109,7 @@ export const addHelper = async (req: Request, res: Response) => {
       const permissionsList = Object.entries(permissions)
         .filter(([_, value]) => value === true)
         .map(([key]) => {
-          const names = {
+          const names: Record<string, string> = {
             studentManagement: 'Student Management',
             sessions: 'Sessions',
             attendance: 'Attendance',
@@ -239,7 +239,7 @@ export const addHelper = async (req: Request, res: Response) => {
 };
 
 export const updateHelper = async (req: Request, res: Response) => {
-  const { bootcampId } = req.params;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const { user, permissions } = addUserSchema.parse(req.body);
@@ -277,8 +277,8 @@ export const updateHelper = async (req: Request, res: Response) => {
 };
 
 export const getHelpersData = async (req: Request, res: Response) => {
-  const bootcampId = req.params.bootcampId;
-  const helperId = req.params.helperId;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const helperId = Array.isArray(req.params.helperId) ? req.params.helperId[0] : req.params.helperId;
   try {
     const bootcampData = await BootcampHelper.findOne({
       bootcamp: bootcampId,
@@ -300,8 +300,8 @@ export const getHelpersData = async (req: Request, res: Response) => {
 };
 
 export const deleteHelper = async (req: Request, res: Response, next: NextFunction) => {
-  const bootcampId = req.params.bootcampId;
-  const helperId = req.params.helperId;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
+  const helperId = Array.isArray(req.params.helperId) ? req.params.helperId[0] : req.params.helperId;
   try {
     const bootcampData = await BootcampHelper.findOneAndDelete({
       bootcamp: bootcampId,
@@ -324,7 +324,7 @@ export const deleteHelper = async (req: Request, res: Response, next: NextFuncti
 };
 
 export const getAllHelpers = async (req: Request, res: Response) => {
-  const bootcampId = req.params.bootcampId;
+  const bootcampId = Array.isArray(req.params.bootcampId) ? req.params.bootcampId[0] : req.params.bootcampId;
 
   try {
     const helpers = await BootcampHelper.find({

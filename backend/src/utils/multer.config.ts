@@ -2,9 +2,10 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
+import { Request } from 'express';
 dotenv.config();
 
-let storage;
+let storage: multer.StorageEngine | undefined;
 let useCloudinary = false;
 
 const uploadDir = path.join(process.cwd(), 'uploads');
@@ -14,8 +15,8 @@ if (!fs.existsSync(uploadDir)) {
 
 if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY) {
   try {
-    const { CloudinaryStorage } = await import('multer-storage-cloudinary');
-    const cloudinary = (await import('cloudinary')).v2;
+    const { CloudinaryStorage } = require('multer-storage-cloudinary');
+    const cloudinary = require('cloudinary').v2;
 
     cloudinary.config({
       cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -28,7 +29,7 @@ if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY) {
       params: {
         folder: 'bootcamp-resources',
         resource_type: 'auto', 
-      },
+      } as any,
     });
     useCloudinary = true;
     console.log('Uploads: Cloudinary configured successfully');
@@ -52,19 +53,19 @@ if (!useCloudinary) {
   console.log('Uploads: Using local disk storage');
 }
 
-const fileFilter = (req, file, cb) => {
+const fileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
   const allowedExts = ['.pdf', '.jpg', '.jpeg', '.png', '.zip'];
   const ext = path.extname(file.originalname).toLowerCase();
   
   if (allowedExts.includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error(`Invalid file type. Allowed: ${allowedExts.join(', ')}`), false);
+    cb(new Error(`Invalid file type. Allowed: ${allowedExts.join(', ')}`));
   }
 };
 
 const upload = multer({
-  storage,
+  storage: storage as multer.StorageEngine,
   fileFilter,
   limits: { fileSize: 10 * 1024 * 1024 }, 
 });

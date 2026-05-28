@@ -11,6 +11,9 @@ import ExcelJS from "exceljs";
 import { v4 as uuidv4 } from "uuid";
 import QRCode from "qrcode";
 
+const getErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
 const bulkAttendanceSchema = z.object({
   records: z
     .array(
@@ -26,14 +29,14 @@ const bulkAttendanceSchema = z.object({
 
 export const bulkMarkAttendance = async (req: Request, res: Response) => {
   try {
-    const { sessionId } = req.params;
+    const sessionId = Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId;
     const { records } = req.body;
 
     const parsedData = bulkAttendanceSchema.safeParse({ records, sessionId });
     if (!parsedData.success) {
       return res.status(400).json({
         message: "Invalid attendance data",
-        errors: parsedData.error.errors,
+        errors: parsedData.error.issues,
       });
     }
 
@@ -62,7 +65,7 @@ export const bulkMarkAttendance = async (req: Request, res: Response) => {
           update: { $set: record },
           upsert: true,
         },
-      })),
+      })) as any,
     );
 
     res.status(200).json({ message: "Attendance marked successfully" });
@@ -81,7 +84,7 @@ export const getAttendanceSheet = async (req: Request, res: Response) => {
   if (!parsedData.success) {
     return res
       .status(400)
-      .json({ message: "Invalid session ID", errors: parsedData.error.errors });
+      .json({ message: "Invalid session ID", errors: parsedData.error.issues });
   }
   const { sessionId } = parsedData.data;
 
@@ -115,7 +118,7 @@ export const markIndividualAttendance = async (req: Request, res: Response) => {
   if (!parsedData.success) {
     return res.status(400).json({
       message: "Invalid attendance data",
-      errors: parsedData.error.errors,
+      errors: parsedData.error.issues,
     });
   }
   const { sessionId, studentId, status, note } = parsedData.data;
@@ -153,7 +156,7 @@ export const markExecusedAbsence = async (req: Request, res: Response) => {
   if (!parsedData.success) {
     return res
       .status(400)
-      .json({ message: "Invalid data", errors: parsedData.error.errors });
+      .json({ message: "Invalid data", errors: parsedData.error.issues });
   }
 
   const { sessionId, studentId, note } = parsedData.data;
@@ -187,7 +190,7 @@ export const attendanceReport = async (req: Request, res: Response) => {
   if (!parsedData.success)
     return res.status(400).json({
       message: "Invalid bootcamp ID",
-      errors: parsedData.error.errors,
+      errors: parsedData.error.issues,
     });
   const { bootcampId } = parsedData.data;
 
@@ -201,15 +204,20 @@ export const attendanceReport = async (req: Request, res: Response) => {
       .populate("student", "firstName lastName email")
       .populate("session", "title startTime endTime");
 
-    const report = attendanceRecords.map((record) => ({
-      studentName: `${record.student.firstName} ${record.student.lastName}`,
-      studentEmail: record.student.email,
-      sessionTitle: record.session.title,
-      sessionStart: record.session.startTime,
-      sessionEnd: record.session.endTime,
-      status: record.status,
-      note: record.note,
-    }));
+    const report = attendanceRecords.map((record) => {
+      const student = record.student as any;
+      const session = record.session as any;
+
+      return {
+        studentName: `${student.firstName} ${student.lastName}`,
+        studentEmail: student.email,
+        sessionTitle: session.title,
+        sessionStart: session.startTime,
+        sessionEnd: session.endTime,
+        status: record.status,
+        note: record.note,
+      };
+    });
 
     res.status(200).json({
       message: "Attendance report generated successfully",
@@ -230,7 +238,7 @@ export const exportAttendanceReport = async (req: Request, res: Response) => {
   if (!parsedData.success)
     return res.status(400).json({
       message: "Invalid bootcamp ID",
-      errors: parsedData.error.errors,
+      errors: parsedData.error.issues,
     });
 
   const { bootcampId } = parsedData.data;
@@ -249,7 +257,7 @@ export const exportAttendanceReport = async (req: Request, res: Response) => {
       .populate("session", "title startTime endTime")
       .populate("markedBy", "firstName lastName email");
 
-    const formatDateTime = (date) => {
+    const formatDateTime = (date: Date | string | null | undefined) => {
       if (!date) return "";
       const d = new Date(date);
       return d.toLocaleString("en-GB", {
@@ -262,18 +270,24 @@ export const exportAttendanceReport = async (req: Request, res: Response) => {
       });
     };
 
-    const reportData = attendanceRecords.map((record) => ({
-      studentName: `${record.student.firstName} ${record.student.lastName}`,
-      studentEmail: record.student.email,
-      sessionTitle: record.session.title,
-      sessionStart: formatDateTime(record.session.startTime),
-      sessionEnd: formatDateTime(record.session.endTime),
-      status: record.status,
-      note: record.note,
-      markedBy: record.markedBy
-        ? `${record.markedBy.firstName} ${record.markedBy.lastName}`
-        : "N/A",
-    }));
+    const reportData = attendanceRecords.map((record) => {
+      const student = record.student as any;
+      const session = record.session as any;
+      const markedBy = record.markedBy as any;
+
+      return {
+        studentName: `${student.firstName} ${student.lastName}`,
+        studentEmail: student.email,
+        sessionTitle: session.title,
+        sessionStart: formatDateTime(session.startTime),
+        sessionEnd: formatDateTime(session.endTime),
+        status: record.status,
+        note: record.note,
+        markedBy: markedBy
+          ? `${markedBy.firstName} ${markedBy.lastName}`
+          : "N/A",
+      };
+    });
 
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Attendance Report");
@@ -349,7 +363,7 @@ export const getPersonalAttendance = async (req: Request, res: Response) => {
   if (!parsedData.success)
     return res.status(400).json({
       message: "Invalid bootcamp ID",
-      errors: parsedData.error.errors,
+      errors: parsedData.error.issues,
     });
 
   const { bootcampId } = parsedData.data;
@@ -362,13 +376,16 @@ export const getPersonalAttendance = async (req: Request, res: Response) => {
       session: { $in: sessionIds },
     }).populate("session", "title startTime endTime");
 
-    const attendance = attendanceRecords.map((record) => ({
-      sessionTitle: record.session.title,
-      sessionStart: record.session.startTime,
-      sessionEnd: record.session.endTime,
-      status: record.status,
-      note: record.note,
-    }));
+    const attendance = attendanceRecords.map((record) => {
+      const session = record.session as any;
+      return {
+        sessionTitle: session.title,
+        sessionStart: session.startTime,
+        sessionEnd: session.endTime,
+        status: record.status,
+        note: record.note,
+      };
+    });
 
     res.status(200).json({
       message: "Personal attendance retrieved successfully",
@@ -385,7 +402,7 @@ export const getPersonalAttendancePercentage = async (req: Request, res: Respons
   if (!parsedData.success)
     return res.status(400).json({
       message: "Invalid bootcamp ID",
-      errors: parsedData.error.errors,
+      errors: parsedData.error.issues,
     });
 
   const { bootcampId } = parsedData.data;
@@ -422,7 +439,7 @@ export const generateQRForSession = async (req: Request, res: Response) => {
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
@@ -485,7 +502,7 @@ export const generateQRForSession = async (req: Request, res: Response) => {
     console.error("Error generating QR code:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };
 
@@ -495,7 +512,7 @@ export const deactivateQR = async (req: Request, res: Response) => {
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
@@ -523,7 +540,7 @@ export const deactivateQR = async (req: Request, res: Response) => {
     console.error("Error deactivating QR code:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };
 
@@ -537,7 +554,7 @@ export const scanQRAndMarkAttendance = async (req: Request, res: Response) => {
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
@@ -593,7 +610,7 @@ export const scanQRAndMarkAttendance = async (req: Request, res: Response) => {
       });
     }
 
-    const session = qrRecord.session;
+    const session = qrRecord.session as any;
 
     const attendance = await AttendanceModel.create({
       session: session._id,
@@ -620,7 +637,7 @@ export const scanQRAndMarkAttendance = async (req: Request, res: Response) => {
     console.error("Error scanning QR code:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };
 
@@ -632,14 +649,14 @@ const requestPermissionSchema = z.object({
 
 export const requestAttendancePermission = async (req: Request, res: Response) => {
   const parseResult = requestPermissionSchema.safeParse({
-    sessionId: req.params.sessionId,
+    sessionId: Array.isArray(req.params.sessionId) ? req.params.sessionId[0] : req.params.sessionId,
     reason: req.body.reason,
   });
 
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
@@ -694,7 +711,7 @@ export const requestAttendancePermission = async (req: Request, res: Response) =
     console.error("Error requesting permission:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };
 
@@ -709,7 +726,7 @@ export const removeAttendance = async (req: Request, res: Response) => {
   if (!parsedData.success) {
     return res
       .status(400)
-      .json({ message: "Invalid data", errors: parsedData.error.errors });
+      .json({ message: "Invalid data", errors: parsedData.error.issues });
   }
 
   const { sessionId, studentId } = parsedData.data;
@@ -746,12 +763,12 @@ export const getPermissionRequests = async (req: Request, res: Response) => {
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
   const { bootcampId } = parseResult.data;
-  const status = req.query.status || "Pending";
+  const status = typeof req.query.status === "string" ? req.query.status : "Pending";
 
   try {
     const requests = await AttendancePermissionRequestModel.find({
@@ -771,7 +788,7 @@ export const getPermissionRequests = async (req: Request, res: Response) => {
     console.error("Error getting permission requests:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };
 
@@ -784,7 +801,7 @@ const reviewPermissionSchema = z.object({
 
 export const reviewPermissionRequest = async (req: Request, res: Response) => {
   const parseResult = reviewPermissionSchema.safeParse({
-    requestId: req.params.requestId,
+    requestId: Array.isArray(req.params.requestId) ? req.params.requestId[0] : req.params.requestId,
     action: req.body.action,
     note: req.body.note,
   });
@@ -792,7 +809,7 @@ export const reviewPermissionRequest = async (req: Request, res: Response) => {
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
@@ -840,7 +857,7 @@ export const reviewPermissionRequest = async (req: Request, res: Response) => {
     console.error("Error reviewing permission request:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };
 
@@ -854,7 +871,7 @@ export const getLiveAttendance = async (req: Request, res: Response) => {
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
@@ -892,17 +909,18 @@ export const getLiveAttendance = async (req: Request, res: Response) => {
     const liveAttendance = enrollments
       .filter((enrollment) => enrollment.student != null)
       .map((enrollment) => {
-        const studentId = enrollment.student._id.toString();
+        const student = enrollment.student as any;
+        const studentId = student._id.toString();
         const attendanceRecord = attendanceRecords.find(
-          (a) => a.student._id.toString() === studentId,
+          (a) => (a.student as any)._id.toString() === studentId,
         );
 
         return {
           student: {
-            _id: enrollment.student._id,
-            firstName: enrollment.student.firstName,
-            lastName: enrollment.student.lastName,
-            email: enrollment.student.email,
+            _id: student._id,
+            firstName: student.firstName,
+            lastName: student.lastName,
+            email: student.email,
           },
           status: attendanceRecord ? attendanceRecord.status : "Not Marked",
           markedAt: attendanceRecord ? attendanceRecord.markedAt : null,
@@ -929,7 +947,7 @@ export const getLiveAttendance = async (req: Request, res: Response) => {
     console.error("Error getting live attendance:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };
 // Finalize attendance and end session
@@ -942,7 +960,7 @@ export const finalizeAttendance = async (req: Request, res: Response) => {
   if (!parseResult.success) {
     return res.status(400).json({
       error: "Validation Error",
-      message: parseResult.error.errors.map((e) => e.message).join(", "),
+      message: parseResult.error.issues.map((e) => e.message).join(", "),
     });
   }
 
@@ -1050,7 +1068,7 @@ export const finalizeAttendance = async (req: Request, res: Response) => {
     console.error("Error stack:", error.stack);
     return res.status(500).json({
       error: "Internal Server Error",
-      message: error.message,
+      message: getErrorMessage(error),
       details: process.env.NODE_ENV === "development" ? error.stack : undefined,
     });
   }
@@ -1077,6 +1095,6 @@ export const getMyPermissionRequests = async (req: Request, res: Response) => {
     console.error("Error getting my permission requests:", error);
     return res
       .status(500)
-      .json({ error: "Internal Server Error", message: error.message });
+      .json({ error: "Internal Server Error", message: getErrorMessage(error) });
   }
 };

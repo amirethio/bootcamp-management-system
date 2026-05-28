@@ -1,18 +1,24 @@
 import { NextFunction } from "express";
 import { sendError } from "../utils/response";
 
-export function checkRole(requiredRole) {
-    const required = String(requiredRole || "").toLowerCase();
-    return function checkRoleMiddleware(req: Request, res: Response, next: NextFunction) {
-        const role = String(req.user?.role || "").toLowerCase();
-        if (!role) {
-            return sendError(res, { status: 401, error: "Unauthorized", message: "Authentication is required." });
-        }
-        if (role !== required) {
-            return sendError(res, { status: 403, error: "Forbidden", message: "You are not permitted to perform this action." });
-        }
-        return next();
-    };
+export function restrictTo(requiredRole: string) {
+  const checkRoleMiddleware = (req: any, res: any, next: NextFunction) => {
+    const userRole = req.user?.role;
+    if (!userRole) {
+      return sendError(res, {
+        status: 401,
+        error: "Unauthorized",
+        message: "Authentication is required.",
+      });
+    }
+    if (userRole !== requiredRole.toLowerCase()) {
+      return sendError(res, {
+        status: 403,
+        error: "Forbidden",
+        message: "You are not permitted to perform this action.",
+      });
+    }
+    return next();
+  };
+  return checkRoleMiddleware;
 }
-
-export const restrictTo = checkRole;
