@@ -14,6 +14,24 @@ import { updateUserNotificationPreference } from "../controllers/notifications.c
 
 const router = express.Router();
 
+
+
+
+router.post("/login", login);
+router.post("/refresh", refreshToken);
+router.post("/password-reset-request", resetRequest);
+router.post("/password-reset-confirm", resetConfirm);
+router.post("/change-password", protect, changePassword);
+router.get("/me", protect, profile);
+router.put("/me", protect, updateProfile);
+router.post("/logout", protect, logout);
+
+router.put(
+  "/me/notification-preferences",
+  protect,
+  updateUserNotificationPreference,
+);
+
 /**
  * @swagger
  * tags:
@@ -270,20 +288,5 @@ const router = express.Router();
  *       404:
  *         description: User not found
  */
-
-router.post("/login", login);
-router.post("/refresh", refreshToken);
-router.post("/password-reset-request", resetRequest);
-router.post("/password-reset-confirm", resetConfirm);
-router.post("/change-password", protect, changePassword);
-router.get("/me", protect, profile);
-router.put("/me", protect, updateProfile);
-router.post("/logout", protect, logout);
-
-router.put(
-  "/me/notification-preferences",
-  protect,
-  updateUserNotificationPreference,
-);
 
 export default router;

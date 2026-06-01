@@ -12,6 +12,14 @@ import protect from "../middlewares/auth";
 import { restrictTo } from "../middlewares/checkRole";
 
 
+const router = Router();
+router.post("/", createUser);
+router.get("/", protect, restrictTo("admin"), listUsers);
+router.get("/:id", protect, restrictTo("admin"), getUserById);
+router.patch("/:id", protect, restrictTo("admin"), updateUser);
+router.delete("/:id", protect, restrictTo("admin"), deleteUser);
+router.patch("/:id/status", protect, restrictTo("admin"), updateStatus)
+
 /**
  * @swagger
  * tags:
@@ -245,11 +253,4 @@ import { restrictTo } from "../middlewares/checkRole";
  *         description: User not found
  */
 
-const router = Router();
-router.post("/", protect, restrictTo("admin"), createUser);
-router.get("/", protect, restrictTo("admin"), listUsers);
-router.get("/:id", protect, restrictTo("admin"), getUserById);
-router.patch("/:id", protect, restrictTo("admin"), updateUser);
-router.delete("/:id", protect, restrictTo("admin"), deleteUser);
-router.patch("/:id/status", protect, restrictTo("admin"), updateStatus)
 export default router;

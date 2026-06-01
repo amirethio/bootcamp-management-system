@@ -27,6 +27,7 @@ import BootcampModel from "./models/Bootcamp.model";
 import analyticsRoutes from "./routes/analytics.routes";
 import publicUserRoutes from "./routes/publicUser.routes";
 import bootcampRoutes from "./routes/bootcamp.routes";
+import { errorHandler } from "./middlewares/errorHandler";
 
 dotenv.config();
 
@@ -41,6 +42,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.use(express.json());
+app.use(errorHandler)
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 
 app.use("/api/auth", authRoutes);
