@@ -30,7 +30,6 @@ import bootcampRoutes from "./routes/bootcamp.routes";
 import { errorHandler } from "./middlewares/errorHandler";
 
 dotenv.config();
-
 const app = express();
 const port = parseInt(process.env.PORT || "5000", 10);
 const corsOptions = {
@@ -39,7 +38,11 @@ const corsOptions = {
     "https://crummy-trinity-entree.ngrok-free.dev",
   ],
 };
+app.use(function (req, res, next) {
+console.log(req.method, req.url);
 
+  next();
+})
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(errorHandler)

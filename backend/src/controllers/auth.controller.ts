@@ -52,7 +52,7 @@ export const login = async (req: Request, res: Response) => {
         lastName: user.lastName,
         email: user.email,
         role: user.role,
-        divisions: user.divisions,
+        divisions: user.division,
         status: user.status,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
