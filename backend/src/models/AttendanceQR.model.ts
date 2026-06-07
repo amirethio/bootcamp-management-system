@@ -39,8 +39,6 @@ const AttendanceQRSchema = new mongoose.Schema({
 // Compound index for efficient queries
 AttendanceQRSchema.index({ session: 1, isActive: 1 });
 
-// TTL index to automatically delete expired QR codes
-AttendanceQRSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const AttendanceQRModel = mongoose.model('AttendanceQR', AttendanceQRSchema);
 
