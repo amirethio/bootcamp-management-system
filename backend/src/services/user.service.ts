@@ -11,10 +11,11 @@ import { sendError, sendResponse } from "../utils/response";
 // -------------------------------------------
 import type { CreateUserInput, ListUsersQuery } from "../types/user.types";
 import type { Status } from "../utils/constants";
-import { ROLES, STATUSES } from "../utils/constants";
+import { ROLES, STATUSES, USER_SAFE_FIELDS } from "../utils/constants";
 import { AppError } from "../utils/errors/AppError";
 import { generateRandomPassword, passwordHash } from "../utils/password";
 import { sendWelcomeEmail } from "./mail.service";
+import { UpdateUserInput } from "../controllers/user.controller";
 
 const BCRYPT_ROUNDS = 10;
 
@@ -93,168 +94,38 @@ export async function listUsers(queryData: ListUsersQuery) {
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limit)
-    .select("firstName lastName username email role status createdAt updatedAt division");
+    .select(USER_SAFE_FIELDS);
 
   return users;
 }
 
-export async function getUserById(req: Request, res: Response) {
-  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  if (!mongoose.isValidObjectId(id)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: "Invalid user id.",
-    });
-  }
-  const user = await User.findById(id).populate("divisions").lean();
+export async function getUserById(id: string) {
+  const user = await User.findById(id)
+    .populate("division")
+    .select(USER_SAFE_FIELDS)
+    .lean();
+
   if (!user) {
-    return sendError(res, {
-      status: 404,
-      error: "Not Found",
-      message: "User not found.",
-    });
+    throw new AppError("User not found.", 404);
   }
-  delete (user as any).password;
-  delete (user as any).refreshToken;
-  return sendResponse(res, {
-    status: 200,
-    success: true,
-    data: user as any,
-    message: "User fetched successfully.",
-  });
+  return user;
 }
 
-export async function updateUser(req: Request, res: Response) {
-  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  if (!mongoose.isValidObjectId(id)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: "Invalid user id.",
-    });
-  }
+export async function updateUser(id:string , newUserData:UpdateUserInput ) {
+  
+  const user = await User.findByIdAndUpdate(
+    id,
+      { $set: newUserData },
+    { new: true, runValidators: true },)
+      .populate("division")
+    .select(USER_SAFE_FIELDS);
 
-  const body = req.body ?? {};
-  const allowed = [
-    "firstName",
-    "lastName",
-    "username",
-    "email",
-    "password",
-    "role",
-    "divisions",
-    "status",
-  ];
-  const updates: Record<string, any> = {};
-  for (const key of allowed) {
-    if (Object.prototype.hasOwnProperty.call(body, key)) {
-      updates[key] = body[key];
+  if (!user) {
+    throw new AppError("User not found.", 404);
     }
-  }
-
-  if (Object.keys(updates).length === 0) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: "Provide at least one field to update.",
-    });
-  }
-
-  if (updates.role !== undefined && !ROLES.includes(updates.role)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: `role must be one of: ${ROLES.join(", ")}.`,
-    });
-  }
-  if (updates.status !== undefined && !STATUSES.includes(updates.status)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: `status must be one of: ${STATUSES.join(", ")}.`,
-    });
-  }
-  if (updates.divisions !== undefined) {
-    if (!Array.isArray(updates.divisions)) {
-      return sendError(res, {
-        status: 400,
-        error: "Validation Error",
-        message: "divisions must be an array of division ObjectIds.",
-      });
-    }
-    for (const did of updates.divisions) {
-      if (!mongoose.isValidObjectId(did)) {
-        return sendError(res, {
-          status: 400,
-          error: "Validation Error",
-          message: "Each division must be a valid MongoDB ObjectId.",
-        });
-      }
-    }
-    const count = await Division.countDocuments({
-      _id: {
-        $in: updates.divisions.map((x) => new mongoose.Types.ObjectId(x)),
-      },
-    });
-    if (count !== updates.divisions.length) {
-      return sendError(res, {
-        status: 400,
-        error: "Validation Error",
-        message: "One or more division ids do not exist.",
-      });
-    }
-  }
-  if (updates.email !== undefined) {
-    updates.email = String(updates.email).trim().toLowerCase();
-  }
-  if (updates.username !== undefined) {
-    updates.username = String(updates.username).trim();
-  }
-  if (updates.firstName !== undefined) {
-    updates.firstName = String(updates.firstName).trim();
-  }
-  if (updates.lastName !== undefined) {
-    updates.lastName = String(updates.lastName).trim();
-  }
-  if (updates.password !== undefined) {
-    updates.password = await bcrypt.hash(
-      String(updates.password),
-      BCRYPT_ROUNDS,
-    );
-  }
-
-  try {
-    const user = await User.findByIdAndUpdate(
-      id,
-      { $set: updates },
-      { new: true, runValidators: true },
-    ).populate("divisions");
-    if (!user) {
-      return sendError(res, {
-        status: 404,
-        error: "Not Found",
-        message: "User not found.",
-      });
-    }
-    return sendResponse(res, {
-      status: 200,
-      success: true,
-      data: publicUser(user),
-      message: "User updated successfully.",
-    });
-  } catch (err: any) {
-    if (err.code === 11000) {
-      const field = Object.keys(err.keyPattern || {})[0] || "field";
-      return sendError(res, {
-        status: 409,
-        error: "Conflict",
-        message: `A user with this ${field} already exists.`,
-      });
-    }
-    throw err;
-  }
+    return user;
 }
+
 
 export async function deleteUser(req: Request, res: Response) {
   const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
@@ -264,7 +135,6 @@ export async function deleteUser(req: Request, res: Response) {
       error: "Validation Error",
       message: "Invalid user id.",
     });
-  }
 
   const deletedUser = await User.findByIdAndDelete(id).lean();
   if (!deletedUser) {

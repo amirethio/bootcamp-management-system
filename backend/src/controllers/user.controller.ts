@@ -4,17 +4,17 @@ import { NextFunction, Request, Response } from "express";
 import mongoose from "mongoose";
 import z from "zod";
 import Bootcamp from "../models/Bootcamp.model";
-import Division from "../models/Division.model";
 import Enrollment from "../models/Enrollment.model";
 import User from "../models/User.model";
 import * as userService from "../services/user.service";
 import transporter from "../utils/mailer";
 import { sendError, sendResponse } from "../utils/response";
 
+import { string } from "zod/v3";
 import type { Status } from "../utils/constants";
 import { ROLES, STATUSES } from "../utils/constants";
 import { AppError } from "../utils/errors/AppError";
-
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 function generateRandomPassword(length = 12) {
   return crypto
     .randomBytes(length)
@@ -54,6 +54,22 @@ export const listUsersQuerySchema = z.object({
 
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
+export const updateUserSchema = z
+  .object({
+    firstName: z.string().trim().min(2).optional(),
+    lastName: z.string().trim().min(2).optional(),
+    username: z.string().trim().min(3).optional(),
+    email: z.string().email().trim().toLowerCase().optional(),
+    password: z.string().min(6).optional(),
+    role: z.enum(ROLES).optional(),
+    status: z.enum(STATUSES).optional(),
+    division: string().optional(),
+  })
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update.",
+  });
+
 export async function createUser(
   req: Request,
   res: Response,
@@ -106,161 +122,44 @@ export async function listUsers(
   }
 }
 
-export async function getUserById(req: Request, res: Response) {
-  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  if (!mongoose.isValidObjectId(id)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: "Invalid user id.",
+export async function getUserById(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const id = req.params.id as string;
+    const response = await userService.getUserById(id);
+    res.status(200).json({
+      success: true,
+      message: "User fetched successfully",
+      data: response,
     });
+  } catch (error) {
+    next(error);
   }
-  const user = await User.findById(id).populate("divisions").lean();
-  if (!user) {
-    return sendError(res, {
-      status: 404,
-      error: "Not Found",
-      message: "User not found.",
-    });
-  }
-  delete (user as any).password;
-  delete (user as any).refreshToken;
-  return sendResponse(res, {
-    status: 200,
-    success: true,
-    data: user as any,
-    message: "User fetched successfully.",
-  });
 }
 
-export async function updateUser(req: Request, res: Response) {
-  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  if (!mongoose.isValidObjectId(id)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: "Invalid user id.",
-    });
-  }
-
-  const body = req.body ?? {};
-  const allowed = [
-    "firstName",
-    "lastName",
-    "username",
-    "email",
-    "password",
-    "role",
-    "divisions",
-    "status",
-  ];
-  const updates: Record<string, any> = {};
-  for (const key of allowed) {
-    if (Object.prototype.hasOwnProperty.call(body, key)) {
-      updates[key] = body[key];
-    }
-  }
-
-  if (Object.keys(updates).length === 0) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: "Provide at least one field to update.",
-    });
-  }
-
-  if (updates.role !== undefined && !ROLES.includes(updates.role)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: `role must be one of: ${ROLES.join(", ")}.`,
-    });
-  }
-  if (updates.status !== undefined && !STATUSES.includes(updates.status)) {
-    return sendError(res, {
-      status: 400,
-      error: "Validation Error",
-      message: `status must be one of: ${STATUSES.join(", ")}.`,
-    });
-  }
-  if (updates.divisions !== undefined) {
-    if (!Array.isArray(updates.divisions)) {
-      return sendError(res, {
-        status: 400,
-        error: "Validation Error",
-        message: "divisions must be an array of division ObjectIds.",
-      });
-    }
-    for (const did of updates.divisions) {
-      if (!mongoose.isValidObjectId(did)) {
-        return sendError(res, {
-          status: 400,
-          error: "Validation Error",
-          message: "Each division must be a valid MongoDB ObjectId.",
-        });
-      }
-    }
-    const count = await Division.countDocuments({
-      _id: {
-        $in: updates.divisions.map((x) => new mongoose.Types.ObjectId(x)),
-      },
-    });
-    if (count !== updates.divisions.length) {
-      return sendError(res, {
-        status: 400,
-        error: "Validation Error",
-        message: "One or more division ids do not exist.",
-      });
-    }
-  }
-  if (updates.email !== undefined) {
-    updates.email = String(updates.email).trim().toLowerCase();
-  }
-  if (updates.username !== undefined) {
-    updates.username = String(updates.username).trim();
-  }
-  if (updates.firstName !== undefined) {
-    updates.firstName = String(updates.firstName).trim();
-  }
-  if (updates.lastName !== undefined) {
-    updates.lastName = String(updates.lastName).trim();
-  }
-  if (updates.password !== undefined) {
-    updates.password = await bcrypt.hash(
-      String(updates.password),
-      BCRYPT_ROUNDS,
-    );
-  }
-
+export async function updateUser(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
-    const user = await User.findByIdAndUpdate(
-      id,
-      { $set: updates },
-      { new: true, runValidators: true },
-    ).populate("divisions");
-    if (!user) {
-      return sendError(res, {
-        status: 404,
-        error: "Not Found",
-        message: "User not found.",
-      });
+    const id = req.params.id as string;
+    const validatedData = updateUserSchema.safeParse(req.body);
+
+    if (!validatedData.success) {
+      throw new AppError( "Validation Error", 400 )
     }
-    return sendResponse(res, {
-      status: 200,
+    const response = await userService.updateUser(id, validatedData.data);
+    res.status(200).json({
       success: true,
-      data: publicUser(user),
-      message: "User updated successfully.",
+      message: "User updated successfully",
+      data: response,
     });
-  } catch (err: any) {
-    if (err.code === 11000) {
-      const field = Object.keys(err.keyPattern || {})[0] || "field";
-      return sendError(res, {
-        status: 409,
-        error: "Conflict",
-        message: `A user with this ${field} already exists.`,
-      });
-    }
-    throw err;
+  } catch (error) {
+    next(error);
   }
 }
 
