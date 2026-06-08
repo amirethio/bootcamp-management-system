@@ -1,67 +1,43 @@
-import { Request, Response, NextFunction } from "express";
-import UserModel from "../models/User.model";
 import bcrypt from "bcrypt";
+import { NextFunction, Request, Response } from "express";
+import UserModel from "../models/User.model";
 import {
   generateAccessToken,
   generateRefreshToken,
-  verifyRefreshToken,
   verifyAccessToken,
+  verifyRefreshToken,
 } from "../utils/jwtHelper";
 
 import jwt from "jsonwebtoken";
+import { z } from "zod";
+import * as authService from "../services/auth.service";
+import { AppError } from "../utils/errors/AppError";
 import transporter from "../utils/mailer";
 
-export const login = async (req: Request, res: Response) => {
-  const { username, password } = req.body;
+const loginSchema = z.object({
+  email: z.string().min(1, "Email is required"),
+  password: z.string().min(1, "Password is required"),
+});
 
-  if (!username || !password) {
-    return res
-      .status(400)
-      .json({ message: "Username and password are required" });
+export const login = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const valdatedData = loginSchema.safeParse(req.body);
+  if (!valdatedData.success) {
+    throw new AppError("Username and password are required", 400);
   }
-
   try {
-    const user = await UserModel.findOne({ username }).select("+password");
-
-    if (!user) {
-      return res.status(401).json({ message: "Invalid username or password" });
-    }
-
-    if (user.status === "Suspended") {
-      return res.status(403).json({
-        message: "Your account is suspended. Please contact administration.",
-      });
-    }
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      return res.status(401).json({ message: "Invalid username or password" });
-    }
-
-    const accessToken = generateAccessToken(user);
-    const refreshToken = generateRefreshToken(user);
-
-    user.refreshToken = refreshToken;
-    await user.save();
+    const reposnse = await authService.login(valdatedData.data);
 
     res.status(200).json({
+      success: true,
       message: "Login successful",
-      user: {
-        _id: user._id,
-        username: user.username,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
-        role: user.role,
-        divisions: user.division,
-        status: user.status,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-      },
-      accessToken,
-      refreshToken,
+      data: reposnse,
     });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error" });
+    next(error);
   }
 };
 

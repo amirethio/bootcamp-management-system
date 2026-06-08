@@ -33,15 +33,16 @@ const router = express.Router();
 
 router.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 
-router.use("/api/auth", authRoutes);
-router.use("/api/admin/users", userRoutes);
-router.use("/api/admin/bootcamps", adminBootcampRoutes);
-router.use("/api/admin/divisions", divisionRoutes);
-router.use("/api/admin/reports", reportsRoutes);
-router.use("/api/users", publicUserRoutes);
+router.use("/admin/users", userRoutes);
+router.use("/admin/bootcamps", adminBootcampRoutes);
+router.use("/admin/divisions", divisionRoutes);
+router.use("/admin/reports", reportsRoutes);
+
+router.use("/users", publicUserRoutes);
+router.use("/auth", authRoutes);
 
 // Public divisions endpoint for all authenticated users
-router.get("/api/divisions", protect, async (req: Request, res: Response) => {
+router.get("/divisions", protect, async (req: Request, res: Response) => {
   try {
     const Division = (await import("./../models/Division.model")).default;
     const divisions = await Division.find({ isDeleted: false })
@@ -61,31 +62,31 @@ router.get("/api/divisions", protect, async (req: Request, res: Response) => {
   }
 });
 
-router.use("/api/bootcamps/:bootcampId/instructor", instructorRoutes);
-router.use("/api/bootcamps/:bootcampId/groups", groupsRoute);
-router.use("/api/bootcamps/:bootcampId/sessions", sessionRoutes);
-router.use("/api/bootcamps/:bootcampId/students", rosterRoutes);
-router.use("/api/bootcamps/:bootcampId/progress/", progressRoutes);
-router.use("/api/bootcamps/:bootcampId/analytics", analyticsRoutes);
-router.use("/api/bootcamps/:bootcampId/:sessionId/resources", resourceRoutes);
-router.use("/api/bootcamps/:bootcampId/resources", resourceRoutes);
-router.use("/api/bootcamps/:bootcampId/tasks", taskRoutes);
-router.use("/api/bootcamps/:bootcampId/students", rosterRoutes);
-router.use("/api/bootcamps/:bootcampId/analytics", analyticsRoutes);
-router.use("/api/bootcamps", bootcampRoutes);
+router.use("/bootcamps/:bootcampId/instructor", instructorRoutes);
+router.use("/bootcamps/:bootcampId/groups", groupsRoute);
+router.use("/bootcamps/:bootcampId/sessions", sessionRoutes);
+router.use("/bootcamps/:bootcampId/students", rosterRoutes);
+router.use("/bootcamps/:bootcampId/progress/", progressRoutes);
+router.use("/bootcamps/:bootcampId/analytics", analyticsRoutes);
+router.use("/bootcamps/:bootcampId/:sessionId/resources", resourceRoutes);
+router.use("/bootcamps/:bootcampId/resources", resourceRoutes);
+router.use("/bootcamps/:bootcampId/tasks", taskRoutes);
+router.use("/bootcamps/:bootcampId/students", rosterRoutes);
+router.use("/bootcamps/:bootcampId/analytics", analyticsRoutes);
+router.use("/bootcamps", bootcampRoutes);
 
-router.use("/api/student/tasks", studentTaskRoutes);
-router.use("/api/student/submissions", studentSubmissionRoutes);
-router.use("/api/instructor/bootcamps/:bootcampId/submissions/", gradingRoutes);
-router.use("/api/instructor/bootcamps/:bootcampId/", instructorFeedbackRoutes);
-router.use("/api/student/sessions", studentFeedbackRoutes);
-router.use("/api/notifications", notificationsRoutes);
-router.use("/api/bootcamps", bootcampRoutes);
+router.use("/student/tasks", studentTaskRoutes);
+router.use("/student/submissions", studentSubmissionRoutes);
+router.use("/instructor/bootcamps/:bootcampId/submissions/", gradingRoutes);
+router.use("/instructor/bootcamps/:bootcampId/", instructorFeedbackRoutes);
+router.use("/student/sessions", studentFeedbackRoutes);
+router.use("/notifications", notificationsRoutes);
+router.use("/bootcamps", bootcampRoutes);
 
-router.use("/api/attendance", attendanceRoutes);
+router.use("/attendance", attendanceRoutes);
 
 // router.use(
-//   "/api/bootcamps/:bootcampId/permissions",
+//   "/bootcamps/:bootcampId/permissions",
 //   protect,
 //   async (req: Request, res: Response, next: NextFunction) => {
 //     const { bootcampId } = req.params;

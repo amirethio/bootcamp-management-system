@@ -13,7 +13,7 @@ import { restrictTo } from "../middlewares/checkRole";
 
 
 const router = Router();
-router.post("/", createUser);
+router.post("/",protect, restrictTo("admin"), createUser);
 router.get("/", protect, restrictTo("admin"), listUsers);
 router.get("/:id", protect, restrictTo("admin"), getUserById);
 router.patch("/:id", protect, restrictTo("admin"), updateUser);

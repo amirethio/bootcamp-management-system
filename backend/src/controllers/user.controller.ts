@@ -11,7 +11,7 @@ import * as userService from "../services/user.service";
 import transporter from "../utils/mailer";
 import { sendError, sendResponse } from "../utils/response";
 
-import type { Role, Status } from "../utils/constants";
+import type { Status } from "../utils/constants";
 import { ROLES, STATUSES } from "../utils/constants";
 import { AppError } from "../utils/errors/AppError";
 
@@ -44,6 +44,16 @@ export const createUserSchema = z.object({
   }),
 });
 
+export const listUsersQuerySchema = z.object({
+  role: z.enum(ROLES).optional(),
+  status: z.enum(STATUSES).optional(),
+  division: z.string().trim().optional(),
+  search: z.string().trim().optional(),
+
+  page: z.coerce.number().int().positive().default(1),
+
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
 export async function createUser(
   req: Request,
   res: Response,
@@ -74,150 +84,26 @@ export async function createUser(
   }
 }
 
-export async function listUsers(req: Request, res: Response) {
-  const role = typeof req.query.role === "string" ? req.query.role : undefined;
-  const division =
-    typeof req.query.division === "string" ? req.query.division : undefined;
-  const status =
-    typeof req.query.status === "string" ? req.query.status : undefined;
-  const search =
-    typeof req.query.search === "string" ? req.query.search : undefined;
-
-  const page = typeof req.query.page === "string" ? req.query.page : "1";
-  const limit = typeof req.query.limit === "string" ? req.query.limit : "20";
-
-  const filter: Record<string, any> = {};
-
-  // 1. Role Filtering
-  if (role && role.trim() !== "") {
-    if (!ROLES.includes(role as Role)) {
-      return sendError(res, {
-        status: 400,
-        error: "Validation Error",
-        message: `role query must be one of: ${ROLES.join(", ")}.`,
-      });
+export async function listUsers(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const validatedQuery = listUsersQuerySchema.safeParse(req.query);
+    if (!validatedQuery.success) {
+      throw new AppError("Invalid query parameters.", 400);
     }
-    filter.role = role;
+    const response = await userService.listUsers(validatedQuery.data);
+
+    res.status(200).json({
+      success: true,
+      message: "Users fetched successfully",
+      data: response,
+    });
+  } catch (error) {
+    next(error);
   }
-
-  // 2. Status Filtering
-  if (status && status.trim() !== "") {
-    if (!STATUSES.includes(status as Status)) {
-      return sendError(res, {
-        status: 400,
-        error: "Validation Error",
-        message: `status query must be one of: ${STATUSES.join(", ")}.`,
-      });
-    }
-    filter.status = status;
-  }
-
-  // 3. Merged Division Logic
-  if (division && division.trim() !== "") {
-    const rawDivision = division.trim();
-    let resolvedId: any = null;
-
-    if (mongoose.isValidObjectId(rawDivision)) {
-      // Look up division directly by MongoDB ObjectId
-      const d = await Division.findById(rawDivision).lean();
-      if (!d) {
-        return sendError(res, {
-          status: 400,
-          error: "Validation Error",
-          message: "Invalid division id.",
-        });
-      }
-      resolvedId = d._id;
-    } else {
-      // Fallback: Look up division by text Name matching
-      const byName = await Division.findOne({ name: rawDivision }).lean();
-      if (!byName) {
-        return sendResponse(res, {
-          status: 200,
-          success: true,
-          data: [] as any,
-          pagination: {
-            total: 0,
-            page: Math.max(1, parseInt(page, 10) || 1),
-            limit: Math.max(1, Math.min(100, parseInt(limit, 10) || 20)),
-            totalPages: 0,
-          },
-          message: "No users found for the given division filter.",
-        } as any);
-      }
-      resolvedId = byName._id;
-    }
-
-    // Apply the extracted database ID directly to the query filter
-    filter.divisions = resolvedId;
-  }
-
-  // 4. Search Filter
-  let searchFilter = {};
-  if (search && search.trim() !== "") {
-    const searchStr = search.trim();
-    if (searchStr.includes(" ")) {
-      const [first, ...rest] = searchStr.split(" ");
-      const last = rest.join(" ");
-      searchFilter = {
-        $or: [
-          { username: { $regex: searchStr, $options: "i" } },
-          {
-            $and: [
-              { firstName: { $regex: first, $options: "i" } },
-              { lastName: { $regex: last, $options: "i" } },
-            ],
-          },
-        ],
-      };
-    } else {
-      searchFilter = {
-        $or: [
-          { username: { $regex: searchStr, $options: "i" } },
-          { firstName: { $regex: searchStr, $options: "i" } },
-          { lastName: { $regex: searchStr, $options: "i" } },
-        ],
-      };
-    }
-  }
-
-  // 5. Pagination Math
-  const pageNum = Math.max(1, parseInt(page, 10) || 1);
-  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 20));
-  const skip = (pageNum - 1) * limitNum;
-
-  const finalFilter =
-    Object.keys(searchFilter).length > 0
-      ? { ...filter, ...searchFilter }
-      : filter;
-
-  // 6. Database Execution
-  const total = await User.countDocuments(finalFilter);
-  const users = await User.find(finalFilter)
-    .populate("divisions")
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limitNum)
-    .lean();
-
-  // 7. Sanitization
-  for (const u of users) {
-    delete (u as any).password;
-    delete (u as any).refreshToken;
-  }
-
-  return sendResponse(res, {
-    status: 200,
-    success: true,
-    data: users as any,
-    pagination: {
-      total,
-      page: pageNum,
-      limit: limitNum,
-      totalPages: Math.ceil(total / limitNum),
-    },
-    message: "Users fetched successfully.",
-  } as any);
 }
 
 export async function getUserById(req: Request, res: Response) {

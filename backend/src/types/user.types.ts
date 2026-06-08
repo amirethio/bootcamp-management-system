@@ -12,4 +12,17 @@ export type CreateUserInput = {
   status: Status;
 };
 
+export type loginUserInput = {
+  email: string;
+  password: string;
+};
+export type ListUsersQuery = {
+  role?: Role;
+  division?: string;
+  status?: Status;
+  search?: string;
+  page?: number;
+  limit?: number;
+};
+
 export type UpdateUserInput = Partial<CreateUserInput>;
