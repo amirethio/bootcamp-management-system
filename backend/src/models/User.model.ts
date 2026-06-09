@@ -12,10 +12,11 @@ const userSchema = new Schema(
       enum: ["superadmin", "admin", "student"],
       required: true,
     },
+
     division: { type: Schema.Types.ObjectId, ref: "Division" },
     status: {
       type: String,
-      enum: ["Active", "Suspended", "Graduated"],
+      enum: ["active", "suspended", "graduated"],
       default: "Active",
     },
     refreshToken: { type: String },

@@ -25,4 +25,16 @@ export type ListUsersQuery = {
   limit?: number;
 };
 
+export type UserSafeFields = {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  role: Role;
+  status: Status;
+  createdAt: Date;
+  updatedAt: Date;
+  division: string;
+}
+
 export type UpdateUserInput = Partial<CreateUserInput>;

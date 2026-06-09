@@ -25,7 +25,7 @@ export const login = async (userData: loginUserInput) => {
   );
   console.log(user);
   if (!user) throw new AppError("Invalid email or password", 401);
-  if (user.status === "Suspended")
+  if (user.status === "suspended")
     throw new AppError(
       "Your account is suspended. Please contact administration.",
       403,
