@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { listUsers, createUserByInstructor } from "../controllers/user.controller";
+//removed this code from the controller 
+// import { listUsers, createUserByInstructor } from "../controllers/user.controller";
 import protect from "../middlewares/auth";
 
 /**
@@ -10,9 +11,9 @@ import protect from "../middlewares/auth";
 const router = Router();
 
 // List users - accessible to all authenticated users
-router.get("/", protect, listUsers);
+// router.get("/", protect, listUsers);
 
 // Create user - accessible to all authenticated users (instructors can create users)
-router.post("/create", protect, createUserByInstructor);
+// router.post("/create", protect, createUserByInstructor);
 
 export default router;

@@ -81,7 +81,6 @@ export async function updateUser(
   next: NextFunction,
 ) {
   try {
-    console.log(req.body)
     const id = req.params.id as string;
     const validatedData = updateUserSchema.safeParse(req.body);
     if (!validatedData.success) {

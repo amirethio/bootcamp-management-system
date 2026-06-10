@@ -2,14 +2,12 @@ import mongoose from "mongoose";
 import Division from "../models/Division.model";
 import User from "../models/User.model";
 import { UpdateUserInput } from "../schema/user.schema";
-import type { CreateUserInput, ListUsersQuery, UserSafeFields } from "../types/user.types";
+import type { CreateUserInput, ListUsersQuery } from "../types/user.types";
 import type { Status } from "../utils/constants";
 import { USER_SAFE_FIELDS } from "../utils/constants";
 import { AppError } from "../utils/errors/AppError";
 import { generateRandomPassword, passwordHash } from "../utils/password";
 import { sendWelcomeEmail } from "./mail.service";
-
-
 
 export async function createUser(data: CreateUserInput) {
   const randomPassword = generateRandomPassword(12);
@@ -20,7 +18,7 @@ export async function createUser(data: CreateUserInput) {
 
   const hasedPassword = await passwordHash(randomPassword);
 
-  const user =  await User.create({
+  const user = await User.create({
     firstName: data.firstName,
     lastName: data.lastName,
     username: data.username,
@@ -30,8 +28,7 @@ export async function createUser(data: CreateUserInput) {
     division: data.division,
     status: data.status,
   });
-  
-  
+
   await sendWelcomeEmail({
     email: user.email,
     firstName: user.firstName,
@@ -122,11 +119,13 @@ export async function updateUser(id: string, newUserData: UpdateUserInput) {
   return user;
 }
 
-export async function deleteUser(id:string) {
-    const deletedUser = await User.findByIdAndDelete(id).select(USER_SAFE_FIELDS).lean();
-    if (!deletedUser) {
-      throw new AppError("User not found.", 404);
-    }
+export async function deleteUser(id: string) {
+  const deletedUser = await User.findByIdAndDelete(id)
+    .select(USER_SAFE_FIELDS)
+    .lean();
+  if (!deletedUser) {
+    throw new AppError("User not found.", 404);
+  }
   return deletedUser;
 }
 
@@ -135,12 +134,12 @@ export async function updateStatus(id: string, status: Status) {
     id,
     { $set: { status } },
     { new: true, runValidators: true },
-  ).select(USER_SAFE_FIELDS).lean();
-  
+  )
+    .select(USER_SAFE_FIELDS)
+    .lean();
+
   if (!user) {
     throw new AppError("User not found.", 404);
   }
   return user;
 }
-
-
