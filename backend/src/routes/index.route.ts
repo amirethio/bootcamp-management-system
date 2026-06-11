@@ -1,5 +1,3 @@
-
-
 import express, { Request, Response, NextFunction } from "express";
 import { swaggerUi, swaggerSpecs } from "./../swagger";
 import authRoutes from "./auth.routes";
@@ -22,11 +20,9 @@ import rosterRoutes from "./roster.routes";
 import notificationsRoutes from "./notifications.routes";
 import reportsRoutes from "./reports.routes";
 import protect from "./../middlewares/auth";
-import BootcampModel from "./../models/Bootcamp.model";
 import analyticsRoutes from "./analytics.routes";
 import publicUserRoutes from "./publicUser.routes";
 import bootcampRoutes from "./bootcamp.routes";
-import { errorHandler } from "./../middlewares/errorHandler";
 
 
 const router = express.Router();
@@ -38,8 +34,8 @@ router.use("/admin/bootcamps", adminBootcampRoutes);
 router.use("/admin/divisions", divisionRoutes);
 router.use("/admin/reports", reportsRoutes);
 
-router.use("/users", publicUserRoutes);
 router.use("/auth", authRoutes);
+router.use("/users", publicUserRoutes) ; //public user routes 
 
 // Public divisions endpoint for all authenticated users
 router.get("/divisions", protect, async (req: Request, res: Response) => {

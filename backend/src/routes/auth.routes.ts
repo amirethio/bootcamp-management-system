@@ -22,8 +22,8 @@ router.post("/refresh", refreshToken);
 router.post("/password-reset-request", resetRequest);
 router.post("/password-reset-confirm", resetConfirm);
 router.post("/change-password", protect, changePassword);
+router.patch("/me", protect, updateProfile);
 router.get("/me", protect, profile);
-router.put("/me", protect, updateProfile);
 router.post("/logout", protect, logout);
 
 router.put(

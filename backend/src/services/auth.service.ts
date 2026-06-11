@@ -8,22 +8,24 @@ import {
   verifyRefreshToken,
 } from "../utils/jwtHelper";
 
-import jwt from "jsonwebtoken";
 import { z } from "zod";
+import {
+  ChangePasswordSchema,
+  UpdateProfileSchema,
+} from "../controllers/auth.controller";
 import { loginUserInput } from "../types/user.types";
+import { USER_SAFE_FIELDS } from "../utils/constants";
 import { AppError } from "../utils/errors/AppError";
-import transporter from "../utils/mailer";
-
-const loginSchema = z.object({
-  email: z.string().min(1, "Email is required"),
+import { sendResetEmail } from "./mail.service";
+const confirmPasswordSchema = z.object({
   password: z.string().min(1, "Password is required"),
+  confirmPassword: z.string().min(1, "Confirm Password is required"),
 });
 
 export const login = async (userData: loginUserInput) => {
   const user = await UserModel.findOne({ email: userData.email }).select(
     "+password",
   );
-  console.log(user);
   if (!user) throw new AppError("Invalid email or password", 401);
   if (user.status === "suspended")
     throw new AppError(
@@ -55,159 +57,100 @@ export const login = async (userData: loginUserInput) => {
   };
 };
 
-export const refreshToken = async (req: Request, res: Response) => {
-  const { refreshToken } = req.body;
-  if (!refreshToken)
-    return res.status(400).json({ message: "Refresh token is required" });
-
-  try {
-    const decoded = verifyRefreshToken(refreshToken);
-
-    const user = await UserModel.findById(decoded.id);
-    if (!user || user.refreshToken !== refreshToken)
-      return res.status(401).json({ message: "Invalid refresh token" });
-
-    const newAccessToken = generateAccessToken(user);
-    const newRefreshToken = generateRefreshToken(user);
-    user.refreshToken = newRefreshToken;
-    await user.save();
-    res
-      .status(200)
-      .json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
-  } catch (error) {
-    res.status(401).json({ message: "Invalid refresh token" });
+export const refreshToken = async (refreshToken: string) => {
+  const decoded = verifyRefreshToken(refreshToken);
+  const user = await UserModel.findById(decoded.id);
+  if (!user || user.refreshToken !== refreshToken) {
+    throw new AppError("Invalid refresh token", 401);
   }
+
+  const newAccessToken = generateAccessToken(user);
+  const newRefreshToken = generateRefreshToken(user);
+  user.refreshToken = newRefreshToken;
+  await user.save();
+  return { accessToken: newAccessToken, refreshToken: newRefreshToken };
 };
 
-export const resetRequest = async (req: Request, res: Response) => {
-  const { email } = req.body;
-  if (!email) return res.status(400).json({ message: "Email is required" });
-
-  try {
-    const user = await UserModel.findOne({ email });
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    const resetToken = jwt.sign(
-      { id: user._id },
-      process.env.ACCESS_TOKEN_SECRET as string,
-      { expiresIn: "1hr" },
-    );
-
-    const resetLink = `${process.env.FRONTEND_URL}?token=${resetToken}`;
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: user.email,
-      subject: "Password Reset Request",
-      html: `
-                <h3>Hello ${user.firstName},</h3>
-                <p>You requested a password reset. Click the link below to reset your password:</p>
-                <a href="${resetLink}" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;">Reset Password</a>
-                <p>If you did not request this, please ignore this email.</p>
-            `,
-    };
-
-    await transporter.sendMail(mailOptions);
-    res.status(200).json({ message: "Password reset link sent to your email" });
-  } catch (error) {
-    console.log("Error", error);
-    res.status(500).json({ message: "Internal server error" });
+export const resetRequest = async (email: string) => {
+  const user = await UserModel.findOne({ email }).select("_id firstName email");
+  if (!user) {
+    throw new AppError("User not found", 404);
   }
+
+  const resetToken = generateAccessToken(user);
+
+  const resetLink = `${process.env.FRONTEND_URL}?token=${resetToken}`;
+  await sendResetEmail(email, resetLink, user.firstName);
 };
 
-export const resetConfirm = async (req: Request, res: Response) => {
-  const { token, newPassword } = req.body;
-  if (!token || !newPassword)
-    return res
-      .status(400)
-      .json({ message: "Token and new password are required" });
-
-  try {
-    const decoded = verifyAccessToken(token);
-    const user = await UserModel.findById(decoded.id).select("+password");
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-    user.password = hashedPassword;
-    user.refreshToken = null;
-    await user.save();
-
-    return res.status(200).json({ message: "Password reset successful" });
-  } catch (error) {
-    res.status(400).json({
-      error: "Invalid or expired token",
-      message: "Link has expired or is invalid",
-    });
+export const resetConfirm = async (password: string, token: string) => {
+  const decoded = verifyAccessToken(token);
+  if (!decoded) {
+    throw new AppError("Invalid or expired token", 400);
   }
+
+  const user = await UserModel.findById(decoded.id).select("+password");
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+  user.password = hashedPassword;
+  user.refreshToken = null;
+  await user.save();
 };
 
-export const changePassword = async (req: Request, res: Response) => {
-  const { id } = req.user;
-  const { currentPassword, newPassword } = req.body;
-
-  if (!currentPassword || !newPassword)
-    return res
-      .status(400)
-      .json({ message: "Current and new passwords are required" });
-
-  try {
-    const user = await UserModel.findById(id).select("+password");
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    const isMatch = await bcrypt.compare(currentPassword, user.password);
-
-    if (!isMatch)
-      return res.status(401).json({ message: "Current password is incorrect" });
-
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-    user.password = hashedPassword;
-    user.refreshToken = null;
-    await user.save();
-    res.status(200).json({ message: "Password changed successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Internal server error" });
+export const changePassword = async (
+  newPassData: ChangePasswordSchema,
+  id: String,
+) => {
+  const user = await UserModel.findById(id).select("+password");
+  if (!user) {
+    throw new AppError("User not found", 404);
   }
+
+  const isMatch = await bcrypt.compare(
+    newPassData.currentPassword,
+    user.password,
+  );
+  if (!isMatch) {
+    throw new AppError("Current password is incorrect", 401);
+  }
+  const hashedPassword = await bcrypt.hash(newPassData.newPassword, 10);
+  user.password = hashedPassword;
+  user.refreshToken = null;
+  await user.save();
 };
 
-export const profile = async (req: Request, res: Response) => {
-  const { id } = req.user;
-  try {
-    const user = await UserModel.findById(id).select("-password -refreshToken");
-    if (!user) return res.status(404).json({ message: "User not found" });
-    res.status(200).json({ user });
-  } catch (error) {
-    res.status(500).json({ message: "Internal server error" });
+
+
+export const updateProfile = async (
+  newUserData: UpdateProfileSchema,
+  id: string,
+) => {
+  const user = await UserModel.findByIdAndUpdate(id, newUserData, { new: true })
+    .select(USER_SAFE_FIELDS)
+    .lean();
+
+  if (!user) {
+    throw new AppError("User not found", 404);
   }
+  return user;
 };
 
-export const updateProfile = async (req: Request, res: Response) => {
-  const { id } = req.user;
-  const { firstName, lastName, email, username } = req.body;
-
-  try {
-    const user = await UserModel.findById(id);
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    user.firstName = firstName || user.firstName;
-    user.lastName = lastName || user.lastName;
-    user.email = email || user.email;
-    user.username = username || user.username;
-    await user.save();
-    res.status(200).json({ message: "Profile updated successfully", user });
-  } catch (error) {
-    res.status(500).json({ message: "Internal server error" });
+export const logout = async (id: string) => {
+  const user = await UserModel.findById(id);
+  if (!user) {
+    throw new AppError("User not found", 404);
   }
+  user.refreshToken = null;
+  await user.save();
 };
 
-export const logout = async (req: Request, res: Response) => {
-  const { id } = req.user;
-  try {
-    const user = await UserModel.findById(id);
-    if (!user) return res.status(404).json({ message: "User not found" });
-    user.refreshToken = null;
-    await user.save();
-    res.status(200).json({ message: "Logged out successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Internal server error" });
-  }
+export const profile = async (id:string) => {
+    const user = await UserModel.findById(id).select(USER_SAFE_FIELDS);
+  if (!user) {
+      throw new AppError("User not found", 404);
+    }
+    return user;
 };
