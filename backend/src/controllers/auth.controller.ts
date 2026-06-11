@@ -3,37 +3,7 @@ import { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import * as authService from "../services/auth.service";
 import { AppError } from "../utils/errors/AppError";
-
-const loginSchema = z.object({
-  email: z.string().min(1, "Email is required"),
-  password: z.string().min(1, "Password is required"),
-});
-
-const confirmPasswordSchema = z.object({
-  password: z.string().min(1, "Password is required"),
-  confirmPassword: z.string().min(1, "Confirm Password is required"),
-  token: z.string().min(1, "Token is required"),
-});
-
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(8).max(255),
-  newPassword: z.string().min(8).max(255),
-});
-
-const updateProfileSchema = z.object({
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
-  email: z.email().optional(),
-  username: z.string().optional(),
-});
-
-//exported types for service params
-export type ConfirmPasswordSchema = z.infer<typeof confirmPasswordSchema>;
-
-export type ChangePasswordSchema = z.infer<typeof changePasswordSchema>;
-
-export type UpdateProfileSchema = z.infer<typeof updateProfileSchema>;
-
+import { loginSchema,confirmPasswordSchema , changePasswordSchema ,updateProfileSchema } from "../schema/auth.schema";
 export const login = async (
   req: Request,
   res: Response,

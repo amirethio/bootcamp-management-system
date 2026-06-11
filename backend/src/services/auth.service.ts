@@ -1,26 +1,19 @@
 import bcrypt from "bcrypt";
-import { Request, Response } from "express";
 import UserModel from "../models/User.model";
+import {
+  ChangePasswordSchema,
+  UpdateProfileSchema,
+} from "../schema/auth.schema";
+import { loginUserInput } from "../types/user.types";
+import { USER_SAFE_FIELDS } from "../utils/constants";
+import { AppError } from "../utils/errors/AppError";
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyAccessToken,
   verifyRefreshToken,
 } from "../utils/jwtHelper";
-
-import { z } from "zod";
-import {
-  ChangePasswordSchema,
-  UpdateProfileSchema,
-} from "../controllers/auth.controller";
-import { loginUserInput } from "../types/user.types";
-import { USER_SAFE_FIELDS } from "../utils/constants";
-import { AppError } from "../utils/errors/AppError";
 import { sendResetEmail } from "./mail.service";
-const confirmPasswordSchema = z.object({
-  password: z.string().min(1, "Password is required"),
-  confirmPassword: z.string().min(1, "Confirm Password is required"),
-});
 
 export const login = async (userData: loginUserInput) => {
   const user = await UserModel.findOne({ email: userData.email }).select(
@@ -122,8 +115,6 @@ export const changePassword = async (
   await user.save();
 };
 
-
-
 export const updateProfile = async (
   newUserData: UpdateProfileSchema,
   id: string,
@@ -147,10 +138,10 @@ export const logout = async (id: string) => {
   await user.save();
 };
 
-export const profile = async (id:string) => {
-    const user = await UserModel.findById(id).select(USER_SAFE_FIELDS);
+export const profile = async (id: string) => {
+  const user = await UserModel.findById(id).select(USER_SAFE_FIELDS);
   if (!user) {
-      throw new AppError("User not found", 404);
-    }
-    return user;
+    throw new AppError("User not found", 404);
+  }
+  return user;
 };
